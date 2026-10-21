@@ -28,12 +28,29 @@ export default defineConfig(({ command, mode }) => {
     process.env.SUPABASE_PUBLISHABLE_KEY ||
     DEFAULT_SUPABASE_PUBLISHABLE_KEY;
 
+  const backendUrl =
+    env.VITE_BACKEND_URL ||
+    process.env.VITE_BACKEND_URL ||
+    "http://localhost:5000";
+
   return {
+    server: {
+      port: 8080,
+      proxy: {
+        "/api": {
+          target: backendUrl,
+          changeOrigin: true,
+        },
+      },
+    },
     define: {
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
       "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabaseKey),
+      "import.meta.env.VITE_BACKEND_URL": JSON.stringify(backendUrl),
       "process.env.SUPABASE_URL": JSON.stringify(supabaseUrl),
       "process.env.SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabaseKey),
+      "process.env.VITE_BACKEND_URL": JSON.stringify(backendUrl),
+      "process.env.BACKEND_URL": JSON.stringify(backendUrl),
     },
     resolve: {
       alias: {

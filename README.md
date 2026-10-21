@@ -1,139 +1,126 @@
 # MedJourney — Medical Travel & Healthcare Coordination Platform
 
-MedJourney is a full-stack web application designed for medical travel coordination. It connects patients with accredited international hospitals, board-certified surgeons and specialists, and coordinates medical travel estimates and logistics.
+MedJourney is a full-stack platform designed for medical travel coordination. It connects patients with accredited international hospitals, board-certified surgeons and specialists, and coordinates medical travel estimates and logistics.
 
-The platform includes a patient-facing portal and a secure back-office Content Management System (CMS) for patient coordinators and clinic administrators.
-
----
-
-## Architecture & Technology Stack
-
-- **Framework**: [TanStack Start](https://tanstack.com/start) (Full-stack React 19 application with Server-Side Rendering and hybrid routing)
-- **Routing & State**: [TanStack Router](https://tanstack.com/router) (type-safe file-based routing) and [TanStack Query](https://tanstack.com/query)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) with curated typographic tokens (Lora & Source Sans 3)
-- **UI Components**: [Radix UI](https://www.radix-ui.com/) primitives with [Lucide React](https://lucide.dev/) icons
-- **Database & Authentication**: [Supabase](https://supabase.com/) (PostgreSQL with Row Level Security, Storage Buckets, and Auth)
-- **ORM & Migrations**: [Drizzle ORM](https://orm.drizzle.team/)
-- **Server Deployment**: [Nitro](https://nitro.build/) engine (targeting Cloudflare Pages/Workers or Node environments)
+The codebase is organized as a clean **Monorepo** with 100% separated `frontend/` and `backend/` directories.
 
 ---
 
-## Core Features
+## Architecture & Project Structure
 
-### 1. Patient Portal
-
-- **Treatment Catalog**: Organized by specialty (cardiology, orthopaedics, oncology, cosmetic, dental, fertility) with transparent price indications and recovery expectations.
-- **Hospitals & Facilities**: Directory of accredited clinics with facility highlights, international accreditations (JCI, ISO), languages spoken, and affiliated departments.
-- **Doctor Directory**: Verified specialist profiles, qualifications, board certifications, and language proficiencies.
-- **Enquiry Workflow**: Multi-step patient intake modal to request treatment estimates, submit health history summaries, and coordinate with patient advisors.
-- **Medical Journal / Blog**: Editorial articles and patient travel guides with Markdown rendering and SEO-optimized metadata.
-
-### 2. Admin Back-Office (`/admin`)
-
-- **Role-Based Access Control**: Granular access levels (`admin`, `coordinator`, `editor`) enforced by PostgreSQL RLS.
-- **Enquiry Pipeline**: Track patient leads, assign coordinators, log case notes, and manage status transitions (`new`, `contacted`, `quoted`, `scheduled`, `completed`, `cancelled`).
-- **Content Management**: Full CRUD interface for hospitals, physicians, procedures, medical categories, and editorial posts.
-- **Media Management**: Asset manager for clinic photos and staff headshots utilizing Supabase Storage.
-- **Site Settings**: Centralized configuration for brand identity, support contact emails, emergency phone lines, and operating regions.
+```text
+worldwise-health-connections/
+├── frontend/                     # React 19 Client Application & CMS UI
+│   ├── src/
+│   │   ├── components/           # Site UI, Admin CMS, and Radix primitives
+│   │   ├── routes/               # TanStack Router type-safe file routes
+│   │   ├── lib/                  # API client, public functions, motion & theme
+│   │   ├── hooks/                # Custom React hooks (e.g. mobile viewport)
+│   │   ├── integrations/         # Client-side Supabase client & auth
+│   │   └── styles.css            # Tailwind CSS tokens & 3D door styling
+│   ├── public/                   # Static icons, brand images, robots.txt
+│   ├── vite.config.ts            # Vite config with API proxy to port 5000
+│   ├── package.json              # Frontend dependencies and scripts
+│   └── .env                      # Frontend env (VITE_BACKEND_URL, VITE_SUPABASE_*)
+│
+├── backend/                      # Standalone Node.js / Express REST API Server
+│   ├── src/
+│   │   ├── config/               # Environment variable loader
+│   │   ├── routes/               # REST routers (/api/home, /api/hospitals, etc.)
+│   │   ├── services/             # Supabase client & Drizzle database service
+│   │   ├── types/                # Database TypeScript interfaces
+│   │   └── index.ts              # Express application entry point (Port 5000)
+│   ├── drizzle/                  # Drizzle ORM schemas and SQL migrations
+│   ├── supabase/                 # Supabase configuration & migrations
+│   ├── drizzle.config.ts         # Drizzle Kit configuration
+│   ├── package.json              # Backend dependencies (Express, CORS, Drizzle)
+│   └── .env                      # Backend env (PORT, SUPABASE_*, DATABASE_URL)
+│
+└── package.json                  # Root monorepo orchestrator (concurrently)
+```
 
 ---
 
-## Security Model
+## Technology Stack
 
-1. **Row Level Security (RLS)**: Public routes query data through server functions (`createServerFn`) via publishable client credentials restricted exclusively to rows marked `published`.
-2. **Back-office Authorization**: Admin mutations are executed through authenticated browser sessions verified by database RLS helper functions (`is_staff()`, `has_role()`).
-3. **Storage Isolation**: Media assets are stored in private buckets and served through server-side proxy routes to prevent direct unauthorized access.
+### Frontend (`frontend/`)
+- **Framework**: React 19 + TanStack Router (file-based routing) + TanStack Query
+- **Styling**: Tailwind CSS v4 with bespoke typography (Lora & Source Sans 3) and Apple-style GPU-accelerated 3D door animations
+- **UI Components**: Radix UI primitives with Lucide React icons
+- **Dev & Build**: Vite 8 with built-in API proxy to backend server
+
+### Backend (`backend/`)
+- **Server**: Express.js REST API server with CORS and error handling
+- **Database & Auth**: Supabase PostgreSQL with Row Level Security (RLS)
+- **ORM & Migrations**: Drizzle ORM & Drizzle Kit
+- **Features**: REST endpoints for treatments, hospitals, specialists, articles, patient enquiries, dynamic XML sitemap generation, and secure media storage proxying.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-
-- Node.js (v20+ recommended) or [Bun](https://bun.sh/) (v1.2+)
-- A Supabase project with database migrations applied
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-# Supabase Client Configuration
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-anon-or-publishable-key
-
-# Supabase Server / Admin Configuration
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-
-# Database Migrations (Optional for Drizzle)
-DATABASE_URL=postgresql://postgres:password@your-db-host:5432/postgres
-
-# Cron / Automation Security (Optional)
-CRON_SECRET=your-secure-cron-secret
-```
+- Node.js (v20+) or [Bun](https://bun.sh/) (v1.2+)
 
 ### Installation
 
+From the root directory:
 ```bash
-# Using Bun
+# Install root and workspace dependencies
+npm run install:all
+# or using bun
 bun install
-
-# Or using npm
-npm install
 ```
 
-### Development
+### Running Locally
 
+To run both frontend and backend concurrently:
 ```bash
-bun dev
-# or
 npm run dev
+# or
+bun run dev
 ```
 
-The application will start at `http://localhost:8080`.
+This starts:
+- **Frontend** at [http://localhost:8080](http://localhost:8080)
+- **Backend API** at [http://localhost:5000](http://localhost:5000) (Health check: [http://localhost:5000/health](http://localhost:5000/health))
 
-### Running Tests
+### Running Individually
 
+You can also run either service on its own:
 ```bash
-bun test
-# or
-npm run test
+# Frontend only
+npm run dev:frontend
+
+# Backend only
+npm run dev:backend
 ```
 
-### Building for Production
+### Production Build
 
 ```bash
-bun run build
-# or
 npm run build
 ```
 
 ---
 
-## Directory Structure
+## API Endpoints (`backend/`)
 
-```
-├── drizzle/              # Drizzle ORM schema and database migrations
-├── public/               # Public static assets and robots.txt
-├── src/
-│   ├── assets/           # Application assets & photography attribution
-│   ├── components/       # UI components & shared site chrome (Header, Footer, Modals)
-│   ├── hooks/            # Custom React hooks
-│   ├── integrations/
-│   │   └── supabase/     # Supabase client, server admin instance, & middleware
-│   ├── lib/              # Public data loaders, error logging, brand tokens, and utilities
-│   ├── routes/           # TanStack Start file-based route definitions
-│   │   ├── _authenticated/admin/ # Staff CMS and administrative dashboard
-│   │   └── __root.tsx    # Root application shell and metadata
-│   ├── server.ts         # Server-side entry and error handlers
-│   └── styles.css        # Tailwind design tokens and custom styles
-├── vite.config.ts        # Vite and TanStack Start build configuration
-└── package.json
-```
-
----
-
-## License
-
-Private repository. All rights reserved.
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Health check & service uptime |
+| `GET` | `/api/settings` | Site-wide metadata, contact info, brand settings |
+| `GET` | `/api/home` | Featured specialties, hospitals, doctors, and latest articles |
+| `GET` | `/api/treatments` | Searchable procedure directory |
+| `GET` | `/api/treatments/options` | Lightweight procedure names & IDs for select inputs |
+| `GET` | `/api/treatments/:slug` | Detailed procedure view with associated doctors and clinics |
+| `GET` | `/api/specialties/:slug` | Specialty category view |
+| `GET` | `/api/hospitals` | Filterable hospital directory (by search, specialty, country) |
+| `GET` | `/api/hospitals/:slug` | Full hospital profile with doctors and treatments |
+| `GET` | `/api/doctors` | Specialist directory with credentials and language proficiency |
+| `GET` | `/api/doctors/:slug` | Specialist biography, affiliated clinics, and procedures |
+| `GET` | `/api/posts` | Medical journal articles and patient guides |
+| `GET` | `/api/posts/:slug` | Single blog article |
+| `POST` | `/api/enquiries` | Validated patient inquiry submission |
+| `GET` | `/api/media/*` | Media proxy streaming images from Supabase storage |
+| `GET` | `/sitemap.xml` | Dynamically generated SEO XML sitemap |
