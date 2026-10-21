@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { Menu, X, Mail, Phone, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";

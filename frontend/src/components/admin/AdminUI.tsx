@@ -1,6 +1,7 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import Link from "@/components/ui/link";
 import { Loader2, Search, Trash2, Upload, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -169,21 +170,40 @@ export function EntityList(props: {
     return () => clearTimeout(t);
   }, [q]);
 
-  const query = useQuery({
-    queryKey: ["admin-list", props.table, debounced, status, page],
-    queryFn: async () => {
-      let qb = db
-        .from(props.table)
-        .select(props.select ?? "*", { count: "exact" })
-        .order(props.orderBy ?? "updated_at", { ascending: false });
-      if (debounced) qb = qb.ilike(props.searchColumn, `%${debounced}%`);
-      if (status && props.statusColumn) qb = qb.eq(props.statusColumn, status);
-      if (props.extraFilter) qb = props.extraFilter(qb);
-      const { data, error, count } = await qb.range((page - 1) * size, page * size - 1);
-      if (error) throw error;
-      return { rows: data as any[], count: count ?? 0 };
-    },
-  });
+  const [queryState, setQueryState] = useState<{ rows: any[]; count: number } | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    (async () => {
+      try {
+        let qb = db
+          .from(props.table)
+          .select(props.select ?? "*", { count: "exact" })
+          .order(props.orderBy ?? "updated_at", { ascending: false });
+        if (debounced) qb = qb.ilike(props.searchColumn, `%${debounced}%`);
+        if (status && props.statusColumn) qb = qb.eq(props.statusColumn, status);
+        if (props.extraFilter) qb = props.extraFilter(qb);
+        const { data, error, count } = await qb.range((page - 1) * size, page * size - 1);
+        if (error) throw error;
+        if (!cancelled) {
+          setQueryState({ rows: data as any[], count: count ?? 0 });
+          setError(null);
+        }
+      } catch (err: any) {
+        if (!cancelled) setError(err);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [props.table, props.select, props.orderBy, props.searchColumn, props.statusColumn, debounced, status, page]);
+
+  const query = { data: queryState, isLoading, error };
   const pages = Math.max(1, Math.ceil((query.data?.count ?? 0) / size));
 
   return (
@@ -540,16 +560,30 @@ export async function loadJoin(
 }
 
 export function useOptions(table: string, filter?: (q: any) => any) {
-  return useQuery({
-    queryKey: ["admin-options", table],
-    queryFn: async () => {
-      let q = db.from(table).select("id,name").order("name");
-      if (filter) q = filter(q);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data as { id: string; name: string }[];
-    },
-  });
+  const [data, setData] = useState<{ id: string; name: string }[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        let q = db.from(table).select("id,name").order("name");
+        if (filter) q = filter(q);
+        const { data, error } = await q;
+        if (error) throw error;
+        if (!cancelled) setData((data as { id: string; name: string }[]) ?? []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [table]);
+
+  return { data, isLoading };
 }
 
 export function LoadingBlock() {

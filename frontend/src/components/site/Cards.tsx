@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "@/components/ui/link";
 import { MapPin, Languages, ShieldCheck, ShieldAlert, Clock, ArrowRight } from "lucide-react";
 import { VERIFICATION_LABEL } from "@/lib/brand";
 import { cn } from "@/lib/utils";

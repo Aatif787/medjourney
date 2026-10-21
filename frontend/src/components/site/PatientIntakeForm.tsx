@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import {
   HeartPulse,
@@ -20,7 +22,7 @@ import {
   MessageSquare,
   FileCheck2,
 } from "lucide-react";
-import { submitEnquiry } from "@/lib/public.functions";
+import { submitEnquiry } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

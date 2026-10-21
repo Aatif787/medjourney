@@ -18,6 +18,8 @@ dist-ssr/
 .nitro/
 .vinxi/
 .tanstack/**
+.next/
+*.tsbuildinfo
 
 # Environment variables & secrets (CRITICAL FOR SAFETY)
 .env

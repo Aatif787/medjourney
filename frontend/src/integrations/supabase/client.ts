@@ -50,14 +50,20 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 
 function createSupabaseClient() {
   const envUrl =
-    import.meta.env.VITE_SUPABASE_URL ||
-    (typeof process !== "undefined" ? process.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"] : undefined);
+    (typeof process !== "undefined"
+      ? process.env["NEXT_PUBLIC_SUPABASE_URL"] ||
+        process.env["VITE_SUPABASE_URL"] ||
+        process.env["SUPABASE_URL"]
+      : undefined) ||
+    ((import.meta as any).env?.VITE_SUPABASE_URL as string | undefined);
 
   const envKey =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
     (typeof process !== "undefined"
-      ? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"]
-      : undefined);
+      ? process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] ||
+        process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+        process.env["SUPABASE_PUBLISHABLE_KEY"]
+      : undefined) ||
+    ((import.meta as any).env?.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined);
 
   const SUPABASE_URL = envUrl || DEFAULT_SUPABASE_URL;
   const SUPABASE_PUBLISHABLE_KEY = envKey || DEFAULT_SUPABASE_PUBLISHABLE_KEY;

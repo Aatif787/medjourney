@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { db, loadJoin, syncJoin } from "./AdminUI";
 
@@ -18,32 +19,49 @@ export function useEntityForm<T extends Record<string, any>>(opts: {
   toPayload?: (f: T) => Record<string, any>;
 }) {
   const isNew = opts.id === "new";
-  const navigate = useNavigate();
-  const qc = useQueryClient();
+  const router = useRouter();
   const [form, setForm] = useState<T>(opts.empty);
   const [rel, setRel] = useState<Record<string, string[]>>(
     Object.fromEntries((opts.joins ?? []).map((j) => [j.key, []])),
   );
   const [saving, setSaving] = useState(false);
+  const [data, setData] = useState<{ row: any; joins: Record<string, string[]> } | null>(null);
+  const [isLoading, setIsLoading] = useState(!isNew);
+  const [isFetched, setIsFetched] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
-  const rec = useQuery({
-    queryKey: ["entity", opts.table, opts.id],
-    enabled: !isNew,
-    queryFn: async () => {
-      const { data, error } = await db.from(opts.table).select("*").eq("id", opts.id).maybeSingle();
+  const refetch = useCallback(async () => {
+    if (isNew) return;
+    setIsLoading(true);
+    try {
+      const { data: row, error } = await db.from(opts.table).select("*").eq("id", opts.id).maybeSingle();
       if (error) throw error;
       const joins: Record<string, string[]> = {};
-      for (const j of opts.joins ?? [])
+      for (const j of opts.joins ?? []) {
         joins[j.key] = await loadJoin(j.table, j.ownerCol, opts.id, j.otherCol);
-      return { row: data, joins };
-    },
-  });
+      }
+      setData({ row, joins });
+      setIsFetched(true);
+    } catch (err: any) {
+      setError(err);
+      setIsFetched(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [opts.id, opts.table, isNew, opts.joins]);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  const rec = { data, isLoading, isFetched, error, refetch };
 
   useEffect(() => {
     if (rec.data?.row) {
       const r: any = { ...opts.empty };
-      for (const k of Object.keys(opts.empty))
+      for (const k of Object.keys(opts.empty)) {
         if (rec.data.row[k] !== undefined && rec.data.row[k] !== null) r[k] = rec.data.row[k];
+      }
       setForm(r);
       setRel(rec.data.joins);
     }
@@ -69,9 +87,12 @@ export function useEntityForm<T extends Record<string, any>>(opts: {
         await syncJoin(j.table, j.ownerCol, newId, j.otherCol, rel[j.key] ?? []);
       setForm(f);
       toast.success("Saved");
-      qc.invalidateQueries({ queryKey: ["admin-list", opts.table] });
-      if (isNew) navigate({ to: opts.editPath as any, params: { id: newId } as any });
-      else rec.refetch();
+      if (isNew) {
+        const target = opts.editPath.replace("$id", newId).replace("[id]", newId);
+        router.push(target);
+      } else {
+        rec.refetch();
+      }
       return true;
     } catch (e: any) {
       toast.error(
@@ -89,8 +110,7 @@ export function useEntityForm<T extends Record<string, any>>(opts: {
     const { error } = await db.from(opts.table).delete().eq("id", opts.id);
     if (error) return void toast.error(error.message);
     toast.success("Deleted");
-    qc.invalidateQueries({ queryKey: ["admin-list", opts.table] });
-    navigate({ to: opts.listPath as any });
+    router.push(opts.listPath);
   }
 
   const set = (k: keyof T) => (e: { target: { value: any } }) =>
