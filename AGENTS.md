@@ -1,8 +1,8 @@
 ## Architecture rules
 
-- The project is structured as a monorepo with `frontend/` (React 19 + TanStack Router client UI and Admin CMS) and `backend/` (Express.js REST API and database services).
-- Public pages read data through `createServerFn`s in `frontend/src/lib/public.functions.ts` which calls the backend REST API (`backend/src/routes/*`). RLS on the database layer limits data to published rows. Why: 100% decoupling between frontend presentation and backend data access.
-- The admin CMS (`frontend/src/routes/_authenticated/admin/*`) talks to Supabase from the browser client; every write is enforced by RLS via `is_staff()` / `has_role()`. Why: authorization lives in the database, not the UI.
+- The project is structured as a monorepo with `frontend/` (Next.js 16 App Router + React 19 client UI and Admin CMS) and `backend/` (Express.js REST API and database services).
+- Public pages read data through standard fetch requests in `frontend/src/lib/api.ts` which calls the backend REST API (`backend/src/routes/*`). Next.js rewrites in `frontend/next.config.mjs` proxy `/api/*` and `/sitemap.xml` directly to `BACKEND_URL` (default `http://localhost:5000`). Why: 100% decoupling between frontend presentation and backend data access, with zero TanStack dependencies.
+- The admin CMS (`frontend/src/app/admin/*`) talks to Supabase from the browser client; every write is enforced by RLS via `is_staff()` / `has_role()`. Why: authorization lives in the database, not the UI.
 - Roles live in `public.user_roles`; the first account to sign up is auto-granted `admin` by a trigger. Why: bootstraps the first administrator without manual SQL.
 - Hospital/doctor/treatment/post associations are join tables, edited via `syncJoin`. Why: relations must be real records, not typed text.
 - Database schemas and migrations live in `backend/drizzle/` and `backend/supabase/`.
