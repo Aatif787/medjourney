@@ -1,15 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { listDoctors } from "@/lib/public.functions";
-import { safeLoad } from "@/lib/safe-load";
-import {
-  PageHero,
-  DoctorCard,
-  EmptyState,
-  Pager,
-  StartBand,
-  DataNotice,
-} from "@/components/site/Cards";
+import { PageHero, DoctorCard, EmptyState, Pager } from "@/components/site/Cards";
+import { Button } from "@/components/ui/button";
 
 const search = z.object({
   q: z.string().max(100).optional(),
@@ -20,12 +13,7 @@ const search = z.object({
 export const Route = createFileRoute("/doctors/")({
   validateSearch: search,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    safeLoad(
-      () => listDoctors({ data: deps }),
-      { items: [], total: 0, page: deps.page ?? 1, pageSize: 9, specialties: [] },
-      "doctors",
-    ),
+  loader: ({ deps }) => listDoctors({ data: deps }),
   head: () => ({
     meta: [
       { title: "Doctors & Specialists | MedJourney" },
@@ -51,22 +39,16 @@ function DoctorsPage() {
   const data = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/doctors/" });
-  const filtered = !!(s.q || s.specialty);
   return (
     <>
-      <PageHero
-        eyebrow="Doctors"
-        title="Specialists you can talk to before you travel"
-        crumbs={[{ label: "Home", to: "/" }, { label: "Doctors" }]}
-      >
-        See each doctor's experience, qualifications and languages, then book a video consultation.
-        Verification status is shown on every profile.
+      <PageHero eyebrow="Directory" title="Doctors">
+        Get to know the specialists, their experience and the languages they speak. Please confirm
+        their credentials directly with the hospital.
       </PageHero>
-      {data.unavailable && <DataNotice />}
-      <section className="container-page py-12">
+      <div className="container-page py-12">
         <form
           role="search"
-          className="card grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_240px_auto]"
+          className="grid gap-3 border-y py-4 md:grid-cols-[minmax(0,1fr)_220px_auto]"
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -87,12 +69,17 @@ function DoctorsPage() {
             name="q"
             defaultValue={s.q ?? ""}
             placeholder="Search by name"
-            className="field"
+            className="h-10 rounded-md border bg-background px-3"
           />
           <label className="sr-only" htmlFor="ds">
             Specialty
           </label>
-          <select id="ds" name="specialty" defaultValue={s.specialty ?? ""} className="field">
+          <select
+            id="ds"
+            name="specialty"
+            defaultValue={s.specialty ?? ""}
+            className="h-10 rounded-md border bg-background px-3"
+          >
             <option value="">All specialties</option>
             {data.specialties.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -100,22 +87,14 @@ function DoctorsPage() {
               </option>
             ))}
           </select>
-          <button type="submit" className="btn btn-primary">
-            Show doctors
-          </button>
+          <Button type="submit" className="h-10">
+            Filter
+          </Button>
         </form>
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
           {data.total} doctor{data.total === 1 ? "" : "s"}
-          {filtered && (
-            <>
-              {" · "}
-              <Link to="/doctors" className="link-draw">
-                Clear filters
-              </Link>
-            </>
-          )}
         </p>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {data.items.length ? (
             data.items.map((d) => <DoctorCard key={d.id} d={d} />)
           ) : (
@@ -128,11 +107,7 @@ function DoctorsPage() {
           pageSize={data.pageSize}
           onPage={(p) => navigate({ search: { ...s, page: p } })}
         />
-      </section>
-      <StartBand
-        title="Want us to suggest a specialist?"
-        text="Describe your condition and we'll propose a suitable doctor and arrange a consultation at a time that works in your time zone."
-      />
+      </div>
     </>
   );
 }

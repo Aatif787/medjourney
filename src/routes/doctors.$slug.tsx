@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { GraduationCap, Languages, Briefcase, ArrowRight, Video } from "lucide-react";
+import { GraduationCap, Languages, Briefcase } from "lucide-react";
 import { getDoctor } from "@/lib/public.functions";
 import {
   Crumbs,
@@ -8,6 +8,7 @@ import {
   VerificationBadge,
   Initials,
 } from "@/components/site/Cards";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/doctors/$slug")({
   loader: ({ params }) => getDoctor({ data: { slug: params.slug } }),
@@ -65,98 +66,66 @@ export const Route = createFileRoute("/doctors/$slug")({
 function DoctorPage() {
   const { doctor: d, specialties, hospitals, treatments } = Route.useLoaderData();
   return (
-    <>
-      <section className="border-b bg-surface">
-        <div className="container-page py-12 md:py-14" data-enter>
-          <Crumbs
-            items={[
-              { label: "Home", to: "/" },
-              { label: "Doctors", to: "/doctors" },
-              { label: d.name },
-            ]}
-          />
-          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
+    <div className="container-page py-12">
+      <Crumbs
+        items={[
+          { label: "Home", to: "/" },
+          { label: "Doctors", to: "/doctors" },
+          { label: d.name },
+        ]}
+      />
+      <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_320px]">
+        <div>
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             {d.photo_url ? (
               <img
                 src={d.photo_url}
                 alt={`Portrait of ${d.name}`}
-                className="h-28 w-28 shrink-0 rounded-full object-cover md:h-32 md:w-32"
+                className="h-32 w-32 rounded-full object-cover"
               />
             ) : (
-              <Initials name={d.name} className="h-28 w-28 text-4xl md:h-32 md:w-32" />
+              <Initials name={d.name} className="h-32 w-32 text-4xl" />
             )}
             <div>
-              <h1 className="h-display !text-[clamp(2.1rem,1.5rem+2vw,3.1rem)]">{d.name}</h1>
-              {d.title && <p className="mt-2 text-lg text-muted-foreground">{d.title}</p>}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <VerificationBadge status={d.verification_status} />
-                {specialties.map((s: any) => (
-                  <Link
-                    key={s.slug}
-                    to="/treatments/category/$slug"
-                    params={{ slug: s.slug }}
-                    className="rounded-full border bg-card px-3 py-1 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {s.name}
-                  </Link>
-                ))}
-              </div>
+              <h1 className="text-3xl font-semibold text-ink md:text-4xl">{d.name}</h1>
+              {d.title && <p className="mt-1 text-lg text-muted-foreground">{d.title}</p>}
+              <VerificationBadge status={d.verification_status} className="mt-3" />
             </div>
           </div>
-        </div>
-      </section>
-
-      <div className="container-page grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16">
-        <div className="min-w-0 space-y-14">
-          <section>
-            <h2 className="h-card !text-2xl">At a glance</h2>
-            <dl className="mt-5 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
-              {[
-                {
-                  icon: Briefcase,
-                  k: "Experience",
-                  v: d.experience_years != null ? `${d.experience_years}+ years` : "—",
-                },
-                {
-                  icon: Languages,
-                  k: "Languages",
-                  v: d.languages?.length ? d.languages.join(", ") : "—",
-                },
-                {
-                  icon: GraduationCap,
-                  k: "Qualifications",
-                  v: d.qualifications?.length ? d.qualifications.join(", ") : "—",
-                },
-              ].map((x) => (
-                <div key={x.k} className="bg-card p-5">
-                  <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <x.icon className="h-4 w-4" aria-hidden /> {x.k}
-                  </dt>
-                  <dd className="mt-2 font-semibold text-ink">{x.v}</dd>
-                </div>
+          {specialties.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {specialties.map((s: any) => (
+                <Link
+                  key={s.slug}
+                  to="/treatments/category/$slug"
+                  params={{ slug: s.slug }}
+                  className="rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground"
+                >
+                  {s.name}
+                </Link>
               ))}
-            </dl>
-          </section>
+            </div>
+          )}
           {d.profile && (
-            <section>
-              <h2 className="h-card !text-2xl">Profile</h2>
-              <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-relaxed text-foreground/85">
+            <section className="mt-10">
+              <h2 className="text-2xl font-semibold">Profile</h2>
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">
                 {d.profile}
               </p>
             </section>
           )}
           {treatments.length > 0 && (
-            <section>
-              <h2 className="h-card !text-2xl">Treatments</h2>
-              <ul className="mt-5 flex flex-wrap gap-2">
+            <section className="mt-10">
+              <h2 className="text-2xl font-semibold">Treatments</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {treatments.map((t: any) => (
                   <li key={t.slug}>
                     <Link
                       to="/treatments/$slug"
                       params={{ slug: t.slug }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border bg-card px-3.5 py-2 text-[0.9375rem] text-ink transition-colors hover:border-primary hover:text-primary"
+                      className="rounded-md border px-3 py-1.5 text-sm hover:border-primary"
                     >
-                      {t.name} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      {t.name}
                     </Link>
                   </li>
                 ))}
@@ -164,9 +133,9 @@ function DoctorPage() {
             </section>
           )}
           {hospitals.length > 0 && (
-            <section>
-              <h2 className="h-card !text-2xl">Works at</h2>
-              <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <section className="mt-10">
+              <h2 className="text-2xl font-semibold">Hospital affiliations</h2>
+              <div className="mt-5 grid gap-6 md:grid-cols-2">
                 {hospitals.map((h: any) => (
                   <HospitalCard key={h.id} h={h} />
                 ))}
@@ -174,40 +143,42 @@ function DoctorPage() {
             </section>
           )}
         </div>
-        <aside className="-order-1 lg:sticky lg:top-32 lg:order-none lg:self-start">
-          <div className="card p-6 shadow-soft">
-            <span className="grid h-11 w-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
-              <Video className="h-5 w-5" aria-hidden />
-            </span>
-            <h2 className="mt-4 font-display text-xl font-semibold text-ink">
-              Book a consultation
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-2xl border bg-card p-6 text-sm">
+            <ul className="space-y-4">
+              {d.qualifications?.length > 0 && (
+                <li className="flex gap-3">
+                  <GraduationCap className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+                  <span>{d.qualifications.join(", ")}</span>
+                </li>
+              )}
+              {d.experience_years != null && (
+                <li className="flex gap-3">
+                  <Briefcase className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+                  {d.experience_years}+ years experience
+                </li>
+              )}
+              {d.languages?.length > 0 && (
+                <li className="flex gap-3">
+                  <Languages className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+                  {d.languages.join(", ")}
+                </li>
+              )}
+            </ul>
+          </div>
+          <div className="rounded-2xl bg-secondary p-6">
+            <h2 className="text-lg font-semibold">Consultation</h2>
+            <p className="mt-2 text-sm text-secondary-foreground">
               {d.consultation_details || "Consultations can be arranged through our coordinators."}
             </p>
-            <div className="mt-6 grid gap-2.5">
-              <Link
-                to="/contact"
-                search={{ type: "consultation", doctor: d.name }}
-                className="btn btn-primary w-full"
-              >
-                Request a consultation <ArrowRight className="arrow" aria-hidden />
+            <Button asChild className="mt-4 w-full">
+              <Link to="/contact" search={{ treatment: d.name }}>
+                Request a consultation
               </Link>
-              <Link
-                to="/contact"
-                search={{ type: "second-opinion", doctor: d.name }}
-                className="btn btn-secondary w-full"
-              >
-                Ask for a second opinion
-              </Link>
-            </div>
-            <p className="mt-5 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-              We confirm the time with you in your own time zone. Please check credentials directly
-              with the hospital as well.
-            </p>
+            </Button>
           </div>
         </aside>
       </div>
-    </>
+    </div>
   );
 }

@@ -65,7 +65,7 @@ export const listTreatmentsPage = createServerFn({ method: "GET" })
     const [cats, treatments] = await Promise.all([
       sb
         .from("categories")
-        .select("id,name,slug,description,icon")
+        .select("id,name,slug,description")
         .eq("kind", "specialty")
         .order("sort_order"),
       tq,
