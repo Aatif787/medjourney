@@ -8,7 +8,9 @@ export const Route = createFileRoute("/media/$")({
       GET: async ({ params }) => {
         const path = params._splat ?? "";
         if (!path || path.includes("..")) return new Response("Not found", { status: 404 });
-        const { data, error } = await publicClient().storage.from("media").download(path);
+        const sb = publicClient();
+        if (!sb) return new Response("Not found", { status: 404 });
+        const { data, error } = await sb.storage.from("media").download(path);
         if (error || !data) return new Response("Not found", { status: 404 });
         return new Response(data, {
           headers: {

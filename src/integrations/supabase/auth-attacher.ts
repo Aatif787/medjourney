@@ -4,8 +4,13 @@ import { supabase } from "./client";
 // Global client middleware for attaching the Supabase session token to server functions
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
+    let token: string | undefined;
+    try {
+      const { data } = await supabase.auth.getSession();
+      token = data.session?.access_token;
+    } catch {
+      token = undefined;
+    }
     return next({
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });

@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
-const DEFAULT_SUPABASE_URL = "https://cqttvqtxlmyqdxcxgsro.supabase.co";
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AHkZjKuYyThpz85aGTXcyQ_MloqCef3";
+const PLACEHOLDER_URL = "https://unconfigured.supabase.invalid";
+const PLACEHOLDER_KEY = "unconfigured";
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
@@ -12,15 +12,31 @@ function isNewSupabaseApiKey(value: string): boolean {
 function serverSupabaseUrl(publicUrl: string, supabaseKey: string): string | undefined {
   if (typeof window !== "undefined" || typeof process === "undefined") return undefined;
   const serverUrl = process.env["SUPABASE_URL"]?.replace(/\/+$/, "");
-  if (!serverUrl || serverUrl === publicUrl || process.env["SUPABASE_PUBLISHABLE_KEY"] !== supabaseKey)
+  if (
+    !serverUrl ||
+    serverUrl === publicUrl ||
+    process.env["SUPABASE_PUBLISHABLE_KEY"] !== supabaseKey
+  )
     return undefined;
   return serverUrl;
 }
 
-function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof fetch {
+function createSupabaseFetch(
+  supabaseUrl: string,
+  supabaseKey: string,
+  configured: boolean,
+): typeof fetch {
   const publicUrl = supabaseUrl.replace(/\/+$/, "");
   const serverUrl = serverSupabaseUrl(publicUrl, supabaseKey);
   return (input, init) => {
+    if (!configured) {
+      return Promise.reject(
+        new Error(
+          "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.",
+        ),
+      );
+    }
+
     const headers = new Headers(
       typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
     );
@@ -30,7 +46,10 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
     }
 
     // New Supabase API keys are opaque strings, not bearer JWTs.
-    if (isNewSupabaseApiKey(supabaseKey) && headers.get("Authorization") === `Bearer ${supabaseKey}`) {
+    if (
+      isNewSupabaseApiKey(supabaseKey) &&
+      headers.get("Authorization") === `Bearer ${supabaseKey}`
+    ) {
       headers.delete("Authorization");
     }
 
@@ -51,7 +70,9 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 function createSupabaseClient() {
   const envUrl =
     import.meta.env.VITE_SUPABASE_URL ||
-    (typeof process !== "undefined" ? process.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"] : undefined);
+    (typeof process !== "undefined"
+      ? process.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"]
+      : undefined);
 
   const envKey =
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
@@ -59,12 +80,13 @@ function createSupabaseClient() {
       ? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"]
       : undefined);
 
-  const SUPABASE_URL = envUrl || DEFAULT_SUPABASE_URL;
-  const SUPABASE_PUBLISHABLE_KEY = envKey || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  const configured = Boolean(envUrl && envKey);
+  const SUPABASE_URL = envUrl || PLACEHOLDER_URL;
+  const SUPABASE_PUBLISHABLE_KEY = envKey || PLACEHOLDER_KEY;
 
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {
-      fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
+      fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, configured),
     },
     auth: {
       storage: typeof window !== "undefined" ? window.localStorage : undefined,

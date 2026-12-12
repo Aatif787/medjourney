@@ -4,41 +4,42 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const DEFAULT_SUPABASE_URL = "https://cqttvqtxlmyqdxcxgsro.supabase.co";
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AHkZjKuYyThpz85aGTXcyQ_MloqCef3";
+function resolveTslibEsm(): string | undefined {
+  try {
+    const r1 = createRequire(import.meta.url);
+    const r2 = createRequire(r1.resolve("@supabase/supabase-js/package.json"));
+    const r3 = createRequire(r2.resolve("@supabase/functions-js/package.json"));
+    return r3.resolve("tslib/tslib.es6.mjs");
+  } catch {
+    return undefined;
+  }
+}
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const supabaseUrl =
-    env.VITE_SUPABASE_URL ||
-    env.SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    process.env.SUPABASE_URL ||
-    DEFAULT_SUPABASE_URL;
+  const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL || "";
+  const supabaseKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_PUBLISHABLE_KEY || "";
 
-  const supabaseKey =
-    env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  const tslibEsm = resolveTslibEsm();
 
   return {
     define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabaseKey),
-      "process.env.SUPABASE_URL": JSON.stringify(supabaseUrl),
-      "process.env.SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabaseKey),
+      ...(supabaseUrl ? { "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl) } : {}),
+      ...(supabaseKey
+        ? { "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabaseKey) }
+        : {}),
     },
     resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-      },
+      alias: [
+        { find: "@", replacement: path.resolve(__dirname, "./src") },
+        ...(tslibEsm ? [{ find: /^tslib$/, replacement: tslibEsm }] : []),
+      ],
       dedupe: [
         "react",
         "react-dom",
@@ -55,9 +56,13 @@ export default defineConfig(({ command, mode }) => {
         server: { entry: "server" },
       }),
       viteReact(),
-      command === "build"
+      command === "build" || isPreview
         ? nitro({
-            preset: process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : "vercel"),
+            // Bundle tslib as pure ESM; pnpm hides transitive deps and tslib/modules/index.js breaks __toESM().default.
+            noExternals: ["tslib"],
+            ...(process.env.NITRO_PRESET || process.env.VERCEL
+              ? { preset: process.env.NITRO_PRESET || "vercel" }
+              : {}),
           })
         : null,
     ].filter(Boolean),
