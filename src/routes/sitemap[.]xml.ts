@@ -32,6 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             "/doctors",
             "/blog",
             "/about",
+            "/how-it-works",
             "/contact",
             "/privacy",
           ].map((loc) => ({ loc })),

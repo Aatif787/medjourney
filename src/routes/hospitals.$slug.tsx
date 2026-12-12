@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, Globe, Phone, Mail, CheckCircle2 } from "lucide-react";
+import { MapPin, Globe, Phone, Mail, Check, ArrowRight } from "lucide-react";
 import { getHospital } from "@/lib/public.functions";
 import {
   Crumbs,
@@ -7,8 +7,8 @@ import {
   TreatmentCard,
   EmptyState,
   VerificationBadge,
+  StartBand,
 } from "@/components/site/Cards";
-import { Button } from "@/components/ui/button";
 import { editorialImage } from "@/lib/editorial-images";
 
 export const Route = createFileRoute("/hospitals/$slug")({
@@ -76,10 +76,10 @@ export const Route = createFileRoute("/hospitals/$slug")({
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+    <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
       {items.map((i) => (
-        <li key={i} className="flex gap-2">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+        <li key={i} className="flex gap-3 text-ink">
+          <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden />
           {i}
         </li>
       ))}
@@ -96,25 +96,12 @@ function HospitalPage() {
   const gallery = (h.gallery ?? []).filter(
     (source: string) => !editorialImage(source)?.illustrative,
   );
+  const place = [h.city, h.country].filter(Boolean).join(", ");
   return (
     <>
-      <section className="relative">
-        <div className="h-72 w-full overflow-hidden bg-muted md:h-96">
-          {image && (
-            <img
-              src={image.url}
-              alt={image.alt ?? `${h.name} building`}
-              className="h-full w-full object-cover"
-            />
-          )}
-        </div>
-        <div className="container-page relative">
-          {image?.illustrative && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Illustrative photograph. This is a fictional sample listing, not a partner hospital.
-            </p>
-          )}
-          <div className="border-b py-6 md:py-8">
+      <section className="border-b bg-surface">
+        <div className="container-page grid gap-10 py-12 md:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+          <div data-enter>
             <Crumbs
               items={[
                 { label: "Home", to: "/" },
@@ -122,31 +109,22 @@ function HospitalPage() {
                 { label: h.name },
               ]}
             />
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-6">
-              <div className="flex items-center gap-4">
-                {h.logo_url && (
-                  <img
-                    src={h.logo_url}
-                    alt={`${h.name} logo`}
-                    className="h-14 w-14 rounded-lg border object-contain"
-                  />
-                )}
-                <div>
-                  <h1 className="text-3xl font-semibold text-ink md:text-4xl">{h.name}</h1>
-                  {(h.city || h.country) && (
-                    <p className="mt-1 flex items-center gap-1 text-muted-foreground">
-                      <MapPin className="h-4 w-4" aria-hidden />
-                      {[h.address, h.city, h.country].filter(Boolean).join(", ")}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <Button asChild size="lg">
-                <Link to="/contact" search={{ treatment: h.name }}>
-                  Enquire about this hospital
-                </Link>
-              </Button>
+            <div className="mt-8 flex items-center gap-4">
+              {h.logo_url && (
+                <img
+                  src={h.logo_url}
+                  alt={`${h.name} logo`}
+                  className="h-14 w-14 rounded-lg border bg-card object-contain"
+                />
+              )}
+              {place && (
+                <p className="flex items-center gap-1.5 text-[0.9375rem] text-muted-foreground">
+                  <MapPin className="h-4 w-4" aria-hidden />
+                  {place}
+                </p>
+              )}
             </div>
+            <h1 className="h-display mt-3 !text-[clamp(2.1rem,1.5rem+2vw,3.1rem)]">{h.name}</h1>
             {specialties.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {specialties.map((s: any) => (
@@ -154,59 +132,87 @@ function HospitalPage() {
                     key={s.slug}
                     to="/treatments/category/$slug"
                     params={{ slug: s.slug }}
-                    className="rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground"
+                    className="rounded-full border bg-card px-3 py-1 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
                   >
                     {s.name}
                   </Link>
                 ))}
               </div>
             )}
+            <div className="btn-stack mt-8 flex flex-wrap gap-3">
+              <Link to="/contact" search={{ hospital: h.name }} className="btn btn-primary btn-lg">
+                Get a quote from this hospital <ArrowRight className="arrow" aria-hidden />
+              </Link>
+              <Link
+                to="/contact"
+                search={{ type: "consultation", hospital: h.name }}
+                className="btn btn-secondary btn-lg"
+              >
+                Book a consultation
+              </Link>
+            </div>
+          </div>
+          <div data-enter>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-muted">
+              {image && (
+                <img
+                  src={image.url}
+                  alt={image.alt ?? `${h.name} building`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+              {image?.illustrative && (
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink">
+                  Illustrative photo · not this hospital
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_320px]">
-        <div>
+      <div className="container-page grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16">
+        <div className="min-w-0 space-y-14">
           {h.overview && (
             <section>
-              <h2 className="text-2xl font-semibold">Overview</h2>
-              <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">
+              <h2 className="h-card !text-2xl">Overview</h2>
+              <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-relaxed text-foreground/85">
                 {h.overview}
               </p>
             </section>
           )}
           {gallery.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-2xl font-semibold">Gallery</h2>
-              <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+            <section>
+              <h2 className="h-card !text-2xl">Photos</h2>
+              <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {gallery.map((g: string, i: number) => (
                   <img
                     key={i}
                     src={g}
                     alt={`${h.name} photo ${i + 1}`}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-xl object-cover"
+                    className="aspect-[4/3] w-full rounded-lg object-cover"
                   />
                 ))}
               </div>
             </section>
           )}
           {h.facilities?.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-2xl font-semibold">Facilities</h2>
+            <section>
+              <h2 className="h-card !text-2xl">Facilities</h2>
               <List items={h.facilities} />
             </section>
           )}
           {h.international_services?.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-2xl font-semibold">International patient services</h2>
+            <section className="rounded-xl bg-surface p-6 md:p-8">
+              <h2 className="h-card !text-2xl">For international patients</h2>
               <List items={h.international_services} />
             </section>
           )}
           {treatments.length > 0 && (
-            <section className="mt-12">
-              <h2 className="text-2xl font-semibold">Treatments</h2>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <section>
+              <h2 className="h-card !text-2xl">Treatments</h2>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 {treatments.map((t: any) => (
                   <TreatmentCard key={t.id} t={t} />
                 ))}
@@ -214,9 +220,9 @@ function HospitalPage() {
             </section>
           )}
           {doctors.length > 0 && (
-            <section className="mt-12">
-              <h2 className="text-2xl font-semibold">Affiliated doctors</h2>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <section>
+              <h2 className="h-card !text-2xl">Doctors at this hospital</h2>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 {doctors.map((d: any) => (
                   <DoctorCard key={d.id} d={d} />
                 ))}
@@ -224,60 +230,70 @@ function HospitalPage() {
             </section>
           )}
         </div>
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border bg-card p-6">
-            <h2 className="text-lg font-semibold">Accreditation</h2>
+
+        <aside className="space-y-5 lg:sticky lg:top-32 lg:self-start">
+          <div className="card p-6">
+            <h2 className="text-base font-semibold text-ink">Accreditation</h2>
             {accreditations.length ? (
-              <ul className="mt-3 space-y-3">
+              <ul className="mt-4 space-y-4">
                 {accreditations.map((a, i) => (
                   <li key={i}>
-                    <p className="text-sm">{a.name}</p>
-                    <VerificationBadge status={a.status} className="mt-1" />
+                    <p className="text-[0.9375rem] text-ink">{a.name}</p>
+                    <VerificationBadge status={a.status} className="mt-1.5" />
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
-                No accreditation information provided.
+                No accreditation information provided yet.
               </p>
             )}
-            <p className="mt-4 text-xs text-muted-foreground">
-              “Verified” means our team has checked the claim against the accrediting body. Please
-              confirm independently.
+            <p className="mt-5 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
+              “Verified” means our team has checked the claim with the accrediting body. Please also
+              confirm it independently.
             </p>
           </div>
-          <div className="rounded-2xl border bg-card p-6 text-sm">
-            <h2 className="text-lg font-semibold">Contact</h2>
-            <ul className="mt-3 space-y-2 text-muted-foreground">
-              {h.phone && (
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" aria-hidden />
-                  {h.phone}
-                </li>
-              )}
-              {h.email && (
-                <li className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" aria-hidden />
-                  {h.email}
-                </li>
-              )}
-              {h.website && (
-                <li className="flex items-center gap-2">
-                  <Globe className="h-4 w-4" aria-hidden />
-                  <a
-                    href={h.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline"
-                  >
-                    Website
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
+          {(h.phone || h.email || h.website) && (
+            <div className="card p-6 text-[0.9375rem]">
+              <h2 className="text-base font-semibold text-ink">Hospital contact</h2>
+              <ul className="mt-4 space-y-2.5 text-muted-foreground">
+                {h.phone && (
+                  <li className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                    {h.phone}
+                  </li>
+                )}
+                {h.email && (
+                  <li className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 shrink-0" aria-hidden />
+                    {h.email}
+                  </li>
+                )}
+                {h.website && (
+                  <li className="flex items-center gap-2">
+                    <Globe className="h-4 w-4 shrink-0" aria-hidden />
+                    <a
+                      href={h.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-draw"
+                    >
+                      Hospital website
+                    </a>
+                  </li>
+                )}
+              </ul>
+              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
+                Your coordinator can contact the hospital for you and ask for a written estimate.
+              </p>
+            </div>
+          )}
         </aside>
       </div>
+      <StartBand
+        title={`Thinking about treatment at ${h.name.replace(/^\[DEMO\]\s*/, "")}?`}
+        text="We ask the hospital for a written estimate and arrange a consultation with the right specialist. Free, with no commitment."
+      />
     </>
   );
 }

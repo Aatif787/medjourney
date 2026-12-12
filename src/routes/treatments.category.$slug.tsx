@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getSpecialty } from "@/lib/public.functions";
+import { ArrowRight } from "lucide-react";
 import {
   PageHero,
   TreatmentCard,
   HospitalCard,
   DoctorCard,
   EmptyState,
-  Crumbs,
+  StartBand,
 } from "@/components/site/Cards";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/treatments/category/$slug")({
   loader: ({ params }) => getSpecialty({ data: { slug: params.slug } }),
@@ -45,55 +45,83 @@ function SpecialtyPage() {
   const { category, treatments, hospitals, doctors } = Route.useLoaderData();
   return (
     <>
-      <PageHero eyebrow="Specialty" title={category.name}>
+      <PageHero
+        eyebrow="Specialty"
+        title={category.name}
+        crumbs={[
+          { label: "Home", to: "/" },
+          { label: "Treatments", to: "/treatments" },
+          { label: category.name },
+        ]}
+        actions={
+          <>
+            <Link
+              to="/contact"
+              search={{ treatment: category.name }}
+              className="btn btn-primary btn-lg"
+            >
+              Get a {category.name.toLowerCase()} quote <ArrowRight className="arrow" aria-hidden />
+            </Link>
+            <Link
+              to="/contact"
+              search={{ type: "consultation", treatment: category.name }}
+              className="btn btn-secondary btn-lg"
+            >
+              Book a consultation
+            </Link>
+          </>
+        }
+      >
         {category.description}
       </PageHero>
-      <div className="container-page py-12">
-        <Crumbs
-          items={[
-            { label: "Home", to: "/" },
-            { label: "Treatments", to: "/treatments" },
-            { label: category.name },
-          ]}
-        />
-        <h2 className="mt-10 text-2xl font-semibold">Treatments</h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+      <section className="container-page py-14">
+        <h2 className="h-section">Treatments</h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {treatments.length ? (
             treatments.map((t: any) => <TreatmentCard key={t.id} t={t} />)
           ) : (
-            <EmptyState title="No treatments listed yet" />
+            <EmptyState title="No treatments listed yet">
+              <Link
+                to="/contact"
+                search={{ treatment: category.name }}
+                className="text-primary underline"
+              >
+                Ask us about {category.name.toLowerCase()}
+              </Link>
+            </EmptyState>
           )}
         </div>
-        {hospitals.length > 0 && (
-          <>
-            <h2 className="mt-14 text-2xl font-semibold">
-              Hospitals offering {category.name.toLowerCase()}
-            </h2>
-            <div className="mt-5 grid gap-6 md:grid-cols-3">
+      </section>
+
+      {hospitals.length > 0 && (
+        <section className="border-t bg-surface py-14">
+          <div className="container-page">
+            <h2 className="h-section">Hospitals for {category.name.toLowerCase()}</h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
               {hospitals.map((h: any) => (
                 <HospitalCard key={h.id} h={h} />
               ))}
             </div>
-          </>
-        )}
-        {doctors.length > 0 && (
-          <>
-            <h2 className="mt-14 text-2xl font-semibold">Specialists</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {doctors.map((d: any) => (
-                <DoctorCard key={d.id} d={d} />
-              ))}
-            </div>
-          </>
-        )}
-        <div className="mt-14">
-          <Button asChild>
-            <Link to="/contact" search={{ treatment: category.name }}>
-              Ask about {category.name}
-            </Link>
-          </Button>
-        </div>
-      </div>
+          </div>
+        </section>
+      )}
+
+      {doctors.length > 0 && (
+        <section className="container-page py-14">
+          <h2 className="h-section">Specialists</h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {doctors.map((d: any) => (
+              <DoctorCard key={d.id} d={d} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <StartBand
+        title={`Questions about ${category.name.toLowerCase()} treatment?`}
+        treatment={category.name}
+      />
     </>
   );
 }
