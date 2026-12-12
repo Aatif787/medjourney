@@ -15,26 +15,25 @@ import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { getSettings } from "@/lib/public.functions";
 import type { SiteSettings } from "@/lib/brand";
-import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { SiteHeader, SiteFooter, MobileActionBar } from "@/components/site/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useScrollMotion } from "@/lib/scroll-motion";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="flex min-h-[70vh] items-center bg-background">
+      <div className="container-page max-w-xl py-24">
+        <p className="eyebrow">Error 404</p>
+        <h1 className="h-section mt-3">We couldn't find that page</h1>
+        <p className="lede mt-4">
+          The page may have moved. You can browse treatments or talk to a coordinator instead.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
+        <div className="btn-stack mt-8 flex flex-wrap gap-3">
+          <Link to="/treatments" className="btn btn-primary">
+            Browse treatments
+          </Link>
+          <Link to="/" className="btn btn-secondary">
+            Go to the home page
           </Link>
         </div>
       </div>
@@ -50,29 +49,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+    <div className="flex min-h-[70vh] items-center bg-background">
+      <div className="container-page max-w-xl py-24">
+        <p className="eyebrow">Something went wrong</p>
+        <h1 className="h-section mt-3">This page didn't load</h1>
+        <p className="lede mt-4">
+          The problem is on our side. Try again, or go back to the home page.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="btn-stack mt-8 flex flex-wrap gap-3">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn btn-primary"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
+          <a href="/" className="btn btn-secondary">
+            Go to the home page
           </a>
         </div>
       </div>
@@ -91,14 +86,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MedJourney — Specialized Healthcare & Treatments" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#fafaf7" },
+      { title: "MedJourney — Medical treatment abroad, coordinated" },
       {
         name: "description",
         content:
           "Explore treatments, accredited hospitals and certified specialists, and request a personalized assessment from a coordinator.",
       },
-      { property: "og:title", content: "MedJourney — Specialized Healthcare & Treatments" },
+      { property: "og:title", content: "MedJourney — Medical treatment abroad, coordinated" },
       {
         property: "og:description",
         content:
@@ -108,11 +104,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap",
+        rel: "preload",
+        href: "/fonts/source-serif-4-latin-opsz-normal.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/public-sans-latin-wght-normal.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -147,8 +151,6 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isApp = pathname.startsWith("/admin") || pathname.startsWith("/auth");
 
-  useScrollMotion(pathname);
-
   useEffect(() => {
     try {
       const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -173,6 +175,7 @@ function RootComponent() {
             <Outlet />
           </main>
           <SiteFooter settings={settings} />
+          <MobileActionBar settings={settings} />
         </>
       )}
       <Toaster richColors position="top-right" />

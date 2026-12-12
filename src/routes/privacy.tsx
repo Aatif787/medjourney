@@ -23,10 +23,14 @@ export const Route = createFileRoute("/privacy")({
 function Privacy() {
   return (
     <>
-      <PageHero eyebrow="Legal" title="Privacy policy">
+      <PageHero
+        eyebrow="Legal"
+        title="Privacy policy"
+        crumbs={[{ label: "Home", to: "/" }, { label: "Privacy policy" }]}
+      >
         Template text — have it reviewed by a legal professional before launch.
       </PageHero>
-      <div className="container-page max-w-3xl py-12 prose-med">
+      <div className="container-page max-w-3xl py-12 md:py-16 prose-med">
         <h2>What we collect</h2>
         <p>
           When you submit an enquiry we collect your name, country, email, optional phone/WhatsApp

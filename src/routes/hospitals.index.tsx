@@ -1,8 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { listHospitals } from "@/lib/public.functions";
-import { PageHero, HospitalCard, EmptyState, Pager } from "@/components/site/Cards";
-import { Button } from "@/components/ui/button";
+import { PageHero, HospitalCard, EmptyState, Pager, StartBand } from "@/components/site/Cards";
 
 const search = z.object({
   q: z.string().max(100).optional(),
@@ -37,16 +36,21 @@ function HospitalsPage() {
   const data = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/hospitals/" });
+  const filtered = !!(s.q || s.country || s.specialty);
   return (
     <>
-      <PageHero eyebrow="Directory" title="Hospitals">
-        Look through the profiles by country or specialty. Check credentials, facilities and
-        treatment details directly with the hospital before deciding.
+      <PageHero
+        eyebrow="Hospitals"
+        title="Hospitals we work with"
+        crumbs={[{ label: "Home", to: "/" }, { label: "Hospitals" }]}
+      >
+        Compare hospitals by country and specialty. Each profile lists facilities, services for
+        international patients and accreditation, with what we have verified marked.
       </PageHero>
-      <div className="container-page py-12">
+      <section className="container-page py-12">
         <form
           role="search"
-          className="grid gap-3 border-y py-4 md:grid-cols-[minmax(0,1fr)_180px_180px_auto]"
+          className="card grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_200px_200px_auto]"
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -69,17 +73,12 @@ function HospitalsPage() {
             name="q"
             defaultValue={s.q ?? ""}
             placeholder="Search by name"
-            className="h-10 rounded-md border bg-background px-3"
+            className="field"
           />
           <label className="sr-only" htmlFor="hc">
             Country
           </label>
-          <select
-            id="hc"
-            name="country"
-            defaultValue={s.country ?? ""}
-            className="h-10 rounded-md border bg-background px-3"
-          >
+          <select id="hc" name="country" defaultValue={s.country ?? ""} className="field">
             <option value="">All countries</option>
             {data.countries.map((c) => (
               <option key={c} value={c}>
@@ -90,12 +89,7 @@ function HospitalsPage() {
           <label className="sr-only" htmlFor="hs">
             Specialty
           </label>
-          <select
-            id="hs"
-            name="specialty"
-            defaultValue={s.specialty ?? ""}
-            className="h-10 rounded-md border bg-background px-3"
-          >
+          <select id="hs" name="specialty" defaultValue={s.specialty ?? ""} className="field">
             <option value="">All specialties</option>
             {data.specialties.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -103,18 +97,32 @@ function HospitalsPage() {
               </option>
             ))}
           </select>
-          <Button type="submit" className="h-10">
-            Filter
-          </Button>
+          <button type="submit" className="btn btn-primary">
+            Show hospitals
+          </button>
         </form>
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
           {data.total} hospital{data.total === 1 ? "" : "s"}
+          {filtered && (
+            <>
+              {" · "}
+              <Link to="/hospitals" className="link-draw">
+                Clear filters
+              </Link>
+            </>
+          )}
         </p>
-        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+        <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.length ? (
             data.items.map((h) => <HospitalCard key={h.id} h={h} />)
           ) : (
-            <EmptyState title="No hospitals match these filters" />
+            <EmptyState title="No hospitals match these filters">
+              Try fewer filters, or{" "}
+              <Link to="/contact" className="text-primary underline">
+                ask us to find one for you
+              </Link>
+              .
+            </EmptyState>
           )}
         </div>
         <Pager
@@ -123,7 +131,11 @@ function HospitalsPage() {
           pageSize={data.pageSize}
           onPage={(p) => navigate({ search: { ...s, page: p } })}
         />
-      </div>
+      </section>
+      <StartBand
+        title="Not sure which hospital to choose?"
+        text="Tell us your condition and where you live. A coordinator suggests suitable hospitals and gets a written estimate from each, free."
+      />
     </>
   );
 }

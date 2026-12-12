@@ -2,39 +2,48 @@ import { createFileRoute, Link, useNavigate, useLoaderData } from "@tanstack/rea
 import { useState } from "react";
 import {
   Search,
-  HeartPulse,
-  Bone,
-  Ribbon,
-  Baby,
-  Eye,
-  Smile,
-  Stethoscope,
-  FileText,
-  Plane,
-  HeartHandshake,
   ArrowRight,
   Check,
+  BadgeDollarSign,
+  FileText,
+  ShieldCheck,
+  UserRound,
+  Scale,
+  Lock,
+  MessageCircle,
+  Mail,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { getHome } from "@/lib/public.functions";
-import { HospitalCard, DoctorCard, PostCard, EmptyState } from "@/components/site/Cards";
+import {
+  HospitalCard,
+  DoctorCard,
+  PostCard,
+  EmptyState,
+  SectionHead,
+  SpecialtyIcon,
+} from "@/components/site/Cards";
 import { PatientIntakeForm } from "@/components/site/PatientIntakeForm";
-import { BRAND } from "@/lib/brand";
+import { CaseCard, JourneySteps, StartOptions } from "@/components/site/Journey";
+import { whatsappHref } from "@/components/site/SiteChrome";
 
 export const Route = createFileRoute("/")({
   loader: () => getHome(),
   head: () => ({
     meta: [
-      { title: "MedJourney | Specialized Medical Care & Treatments" },
+      { title: "MedJourney | Medical treatment abroad, planned and priced in writing" },
       {
         name: "description",
         content:
-          "Find information about treatments, accredited hospitals, and expert doctors. Connect with a patient coordinator to discuss your options.",
+          "Free case review for patients from Africa, Europe and the Americas. Compare accredited hospitals and specialists, book a video consultation and get a written estimate before you travel.",
       },
-      { property: "og:title", content: "MedJourney | Specialized Medical Care & Treatments" },
+      {
+        property: "og:title",
+        content: "MedJourney | Medical treatment abroad, planned and priced in writing",
+      },
       {
         property: "og:description",
-        content: "Treatment information and personalized guidance for your medical journey.",
+        content:
+          "Hospital options, a specialist consultation and a written estimate before you travel. Free to start.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,19 +53,69 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  heart: HeartPulse,
-  bone: Bone,
-  ribbon: Ribbon,
-  baby: Baby,
-  eye: Eye,
-  smile: Smile,
-};
+const FACTS = [
+  "Free case review",
+  "Reply within 2–4 business hours",
+  "Hospital prices, no markup",
+  "No commitment",
+];
+
+const PROMISES = [
+  {
+    icon: BadgeDollarSign,
+    t: "Prices straight from the hospital",
+    d: "Every estimate comes from the hospital's own quotation. We don't add a broker markup on top.",
+  },
+  {
+    icon: FileText,
+    t: "Everything in writing",
+    d: "Your estimate says what is included and what is not, before you book a flight or pay a deposit.",
+  },
+  {
+    icon: ShieldCheck,
+    t: "We show what has been checked",
+    d: "Each doctor and hospital profile says whether credentials are verified, pending or not yet checked.",
+  },
+  {
+    icon: UserRound,
+    t: "One coordinator, start to finish",
+    d: "The same person answers you from the first message until your follow-up at home.",
+  },
+  {
+    icon: Scale,
+    t: "Your decision, at your pace",
+    d: "Asking costs nothing and commits you to nothing. Medical decisions stay with you and your doctor.",
+  },
+  {
+    icon: Lock,
+    t: "Your health details stay private",
+    d: "Only authorised staff read your request. Records are asked for only when needed, over a secure channel.",
+  },
+];
+
+const REGIONS = [
+  {
+    name: "Africa",
+    t: "Care that is hard to get close to home",
+    d: "Heart surgery, cancer treatment, joint replacement and specialist diagnostics, planned with a visa invitation letter, a companion's stay and an interpreter if you need one.",
+  },
+  {
+    name: "Europe",
+    t: "Shorter waits for planned operations",
+    d: "Hip and knee replacement, dental work, eye surgery and IVF, with a clear written price for care you would otherwise wait for or pay for privately.",
+  },
+  {
+    name: "The Americas",
+    t: "A fixed estimate for costly care",
+    d: "Joint replacement, dental implants, cosmetic and fertility treatment, with a video consultation with the surgeon before you decide to travel.",
+  },
+];
 
 function Home() {
   const { specialties, hospitals, doctors, posts, treatments } = Route.useLoaderData();
   const navigate = useNavigate();
   const { settings } = useLoaderData({ from: "__root__" });
+  const wa = whatsappHref(settings?.whatsapp);
   const [q, setQ] = useState("");
   const match = q.trim()
     ? treatments.filter((t) => t.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5)
@@ -64,64 +123,47 @@ function Home() {
 
   return (
     <>
-      {/* Hero: Full-Screen Responsive Cover Image with CSS clamp() */}
-      <section className="home-hero border-b border-border/40">
-        <img
-          src="/images/hero.jpg"
-          alt="MedJourney Healthcare Center"
-          width={1920}
-          height={1080}
-          className="home-hero-image"
-          fetchPriority="high"
-        />
-        <div className="container-page relative z-10 w-full hero-door-container">
-          <div className="home-hero-panel relative overflow-hidden">
-            <div className="aurora-orb -top-16 -right-16 h-64 w-64 bg-primary/20" aria-hidden />
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Medical Care & Treatments
-            </span>
-            <h1 className="home-hero-title mt-3.5 font-bold">
-              {settings?.site_name || BRAND.name}
+      {/* ---------- Hero ---------- */}
+      <section className="border-b bg-background">
+        <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-12 py-10 md:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16 lg:py-16">
+          <div data-enter>
+            <p className="eyebrow">Medical travel coordination</p>
+            <h1 className="h-display mt-4">
+              Treatment abroad, planned with you and priced in writing.
             </h1>
-            <p className="home-hero-subtitle mt-3 font-display leading-snug">
-              A conversation is a good place to start.
+            <p className="lede mt-6 max-w-xl">
+              We help patients from Africa, Europe and the Americas compare accredited hospitals and
+              experienced specialists, book a consultation, and organise the trip. Hospital prices
+              with no markup, and the first review is free.
             </p>
-            <p className="home-hero-text mt-3 leading-relaxed">
-              Explore accredited hospitals, certified specialists, and verified treatment options.
-              Ask your questions and receive clear, personalized guidance tailored to your needs.
-            </p>
+
             <form
               role="search"
-              className="relative mt-6 max-w-xl"
+              className="relative mt-8 max-w-xl"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (match[0]) navigate({ to: "/treatments/$slug", params: { slug: match[0].slug } });
+                if (match[0])
+                  navigate({ to: "/treatments/$slug", params: { slug: match[0].slug } });
                 else navigate({ to: "/treatments", search: { q: q.trim() || undefined } });
               }}
             >
               <label htmlFor="hero-search" className="sr-only">
                 Search treatments
               </label>
-              <div className="home-hero-search flex gap-2 rounded-xl p-1.5 transition-all focus-within:ring-2 focus-within:ring-primary/40 focus-within:shadow-md">
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 px-3">
-                  <Search className="h-5 w-5 text-slate-500 shrink-0" aria-hidden />
-                  <input
-                    id="hero-search"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search medical treatments or procedures..."
-                    className="h-10 sm:h-11 w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-500 text-sm sm:text-base font-medium"
-                    autoComplete="off"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  size="icon"
-                  className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-lg shadow-sm"
-                  aria-label="Search treatments"
-                >
-                  <ArrowRight className="h-5 w-5" />
-                </Button>
+              <div className="flex items-center gap-2 rounded-xl border border-input bg-card p-1.5 shadow-soft transition-shadow focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+                <Search className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+                <input
+                  id="hero-search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Search a treatment, e.g. knee replacement"
+                  className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                  autoComplete="off"
+                />
+                <button type="submit" className="btn btn-primary shrink-0 !px-4">
+                  <span className="hidden sm:inline">Search</span>
+                  <ArrowRight className="arrow sm:hidden" aria-label="Search" />
+                </button>
               </div>
               {match.length > 0 && (
                 <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border bg-card shadow-soft">
@@ -130,235 +172,294 @@ function Home() {
                       <Link
                         to="/treatments/$slug"
                         params={{ slug: t.slug }}
-                        className="block px-4 py-3 text-sm hover:bg-muted font-medium"
+                        className="flex items-center justify-between px-4 py-3 text-[0.9375rem] font-medium text-ink hover:bg-surface"
                       >
                         {t.name}
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden />
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
             </form>
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
-              <a
-                href="#enquiry"
-                className="hyper-button inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all"
-              >
-                Start Free Medical Assessment ↓
-              </a>
+
+            <div className="btn-stack mt-6 flex flex-wrap gap-3">
+              <Link to="/contact" className="btn btn-primary btn-lg">
+                Get a free quote <ArrowRight className="arrow" aria-hidden />
+              </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-800 underline-offset-4 hover:underline hover:text-primary transition-colors"
+                search={{ type: "consultation" }}
+                className="btn btn-secondary btn-lg"
               >
-                Ask a coordinator <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
+                Book a consultation
               </Link>
             </div>
+
+            <ul className="mt-8 grid max-w-xl grid-cols-1 gap-x-6 gap-y-2.5 text-[0.9375rem] text-ink min-[400px]:grid-cols-2">
+              {FACTS.map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div data-enter className="lg:pl-4">
+            <CaseCard />
           </div>
         </div>
       </section>
 
-      {/* Specialties */}
-      <section className="container-page relative py-16 md:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-          <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Care Specialties
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              What kind of care are you looking for?
-            </h2>
+      {/* ---------- Ways to start ---------- */}
+      <section className="section-y">
+        <div className="container-page">
+          <SectionHead
+            eyebrow="Start here"
+            title="Four ways to start"
+            intro="Pick what you need today. Sending a request is free, it goes to a real coordinator, and none of these commits you to treatment."
+          />
+          <div className="mt-12">
+            <StartOptions />
           </div>
-          <Link to="/treatments" className="text-sm font-medium text-primary hover:underline">
-            All treatments →
-          </Link>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
-          {specialties.map((s) => {
-            const Icon = ICONS[s.icon ?? ""] ?? Stethoscope;
-            return (
+      </section>
+
+      {/* ---------- Specialties ---------- */}
+      <section className="section-y border-y bg-surface">
+        <div className="container-page">
+          <SectionHead
+            eyebrow="Specialties"
+            title="What kind of care are you looking for?"
+            link={{ to: "/treatments", label: "See all treatments" }}
+          />
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {specialties.map((s) => (
               <Link
                 key={s.id}
                 to="/treatments/category/$slug"
                 params={{ slug: s.slug }}
-                className="motion-card group flex gap-4 rounded-xl border border-border/50 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:bg-card"
+                className="card-link group flex-row items-start gap-4 p-5"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-500 group-hover:scale-110">
-                  <Icon className="h-6 w-6" />
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+                  <SpecialtyIcon name={s.icon} className="h-5 w-5" />
                 </span>
-                <div>
-                  <span className="block font-display text-lg font-semibold group-hover:text-primary transition-colors">{s.name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-display text-lg font-semibold text-ink">{s.name}</span>
+                    <ArrowRight className="card-arrow h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  </span>
                   {s.description && (
-                    <span className="mt-1 block text-sm text-muted-foreground line-clamp-2">
+                    <span className="mt-1 block text-[0.9375rem] text-muted-foreground">
                       {s.description}
                     </span>
                   )}
-                </div>
+                </span>
               </Link>
-            );
-          })}
+            ))}
+          </div>
+          {treatments.length > 0 && (
+            <div className="mt-10 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-sm font-semibold text-ink">Popular:</span>
+              {treatments.slice(0, 8).map((t) => (
+                <Link
+                  key={t.id}
+                  to="/treatments/$slug"
+                  params={{ slug: t.slug }}
+                  className="rounded-full border bg-card px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
+                >
+                  {t.name}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Hospitals */}
-      <section className="relative bg-surface py-20 overflow-hidden">
-        <div className="aurora-orb -top-24 -left-24 h-80 w-80 bg-primary/15" aria-hidden />
-        <div className="container-page relative z-10">
-          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-            <div>
-              <span className="eyebrow-pill">
-                <span className="pulse-dot" /> Accredited Hospitals
-              </span>
-              <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-                Get to know the hospitals
+      {/* ---------- How booking works ---------- */}
+      <section id="how" className="section-y bg-ink text-ink-foreground">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <div className="max-w-2xl">
+              <p className="eyebrow !text-[#7fd1c7]">How it works</p>
+              <h2 className="mt-3 font-display text-[clamp(1.85rem,1.35rem+1.7vw,2.75rem)] font-semibold leading-[1.12] text-white">
+                From your first message to follow-up at home
               </h2>
+              <p className="mt-4 text-lg leading-relaxed text-white/70">
+                Six clear steps. You always know what happens next, who is handling it and what it
+                will cost.
+              </p>
             </div>
-            <Link to="/hospitals" className="text-sm font-medium text-primary hover:underline">
-              Hospital directory →
+            <Link to="/how-it-works" className="btn btn-on-dark">
+              See the full process <ArrowRight className="arrow" aria-hidden />
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
+          <div className="mt-14">
+            <JourneySteps dark />
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Why us ---------- */}
+      <section className="section-y">
+        <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <p className="eyebrow">Why patients trust us</p>
+            <h2 className="h-section mt-3">Good care abroad shouldn't be a gamble.</h2>
+            <p className="lede mt-5">
+              Patients choose us because we are open about prices, about what we have checked and
+              about what we haven't. These are the promises we work to on every case.
+            </p>
+            <Link
+              to="/about"
+              className="group mt-8 inline-flex items-center gap-1.5 text-[0.9375rem]"
+            >
+              <span className="link-draw">More about how we work</span>
+              <ArrowRight className="h-4 w-4 text-primary" aria-hidden />
+            </Link>
+          </div>
+          <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
+            {PROMISES.map((p) => (
+              <li key={p.t}>
+                <span className="grid h-11 w-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+                  <p.icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-display text-xl font-semibold text-ink">{p.t}</h3>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{p.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ---------- Who we help ---------- */}
+      <section className="section-y border-y bg-surface">
+        <div className="container-page">
+          <SectionHead
+            eyebrow="Who we help"
+            title="Patients from three continents, one way of working"
+            intro="Wherever you live, you get the same coordinator, the same written estimate and the same follow-up. What changes is what you need help with."
+          />
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {REGIONS.map((r) => (
+              <div key={r.name} className="card flex flex-col p-7">
+                <p className="font-display text-3xl font-semibold text-primary">{r.name}</p>
+                <h3 className="mt-5 text-lg font-semibold text-ink">{r.t}</h3>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Hospitals ---------- */}
+      <section className="section-y">
+        <div className="container-page">
+          <SectionHead
+            eyebrow="Hospitals"
+            title="Hospitals we work with"
+            intro="Each profile lists facilities, international patient services and accreditation, with what we have verified marked clearly."
+            link={{ to: "/hospitals", label: "All hospitals" }}
+          />
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
             {hospitals.length ? (
               hospitals.map((h) => <HospitalCard key={h.id} h={h} />)
             ) : (
-              <EmptyState title="No hospitals listed yet" />
+              <EmptyState title="Hospital profiles are coming soon" />
             )}
           </div>
         </div>
       </section>
 
-      {/* Doctors */}
-      <section className="container-page relative py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
+      {/* ---------- Doctors ---------- */}
+      <section className="section-y border-t bg-surface">
+        <div className="container-page">
+          <SectionHead
+            eyebrow="Specialists"
+            title="Meet the doctors before you travel"
+            intro="See qualifications, experience and the languages each specialist speaks, then book a video consultation."
+            link={{ to: "/doctors", label: "All doctors" }}
+          />
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {doctors.length ? (
+              doctors.map((d) => <DoctorCard key={d.id} d={d} />)
+            ) : (
+              <EmptyState title="Doctor profiles are coming soon" />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Guides ---------- */}
+      {posts.length > 0 && (
+        <section className="section-y">
+          <div className="container-page">
+            <SectionHead
+              eyebrow="Patient guides"
+              title="Read before you decide"
+              link={{ to: "/blog", label: "All guides" }}
+            />
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {posts.map((p) => (
+                <PostCard key={p.id} p={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------- Request form ---------- */}
+      <section id="enquiry" className="section-y border-t bg-surface">
+        <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
           <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Expert Specialists
-            </span>
-            <h2 className="mt-3 text-3xl font-semibold text-ink md:text-4xl">Doctors</h2>
-          </div>
-          <Link to="/doctors" className="text-sm font-medium text-primary hover:underline">
-            All doctors →
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
-          {doctors.length ? (
-            doctors.map((d) => <DoctorCard key={d.id} d={d} />)
-          ) : (
-            <EmptyState title="No doctor profiles yet" />
-          )}
-        </div>
-      </section>
-
-      {/* Support */}
-      <section className="relative bg-ink py-20 text-ink-foreground overflow-hidden">
-        <div className="aurora-orb -bottom-20 -right-20 h-96 w-96 bg-primary/30" aria-hidden />
-        <div className="container-page relative z-10">
-          <div data-reveal="fade-up">
-            <span className="eyebrow-pill !bg-white/10 !text-white/90 !border-white/20">
-              <span className="pulse-dot !bg-emerald-400" /> Patient Support
-            </span>
-            <h2 className="mt-3 max-w-2xl text-3xl font-medium md:text-4xl">
-              From your first question to your return home
-            </h2>
-          </div>
-          <ol className="mt-12 grid gap-8 md:grid-cols-4" data-stagger>
-            {[
-              {
-                icon: FileText,
-                t: "Tell us what you need",
-                d: "A few details about the treatment you're considering are enough to begin. You don't need to send medical records.",
-              },
-              {
-                icon: Stethoscope,
-                t: "Talk through the options",
-                d: "Discuss hospital and specialist options with a coordinator. Medical decisions stay with you and your doctor.",
-              },
-              {
-                icon: HeartHandshake,
-                t: "Understand the costs",
-                d: "Ask for a hospital estimate and check what is included before making any plans.",
-              },
-              {
-                icon: Plane,
-                t: "Plan your time away",
-                d: "Discuss travel, language support and follow-up. Check with your treating doctor when it is safe to travel.",
-              },
-            ].map((s, i) => (
-              <li
-                key={s.t}
-                className="motion-card group rounded-2xl border border-ink-foreground/15 bg-ink-foreground/5 p-6 backdrop-blur-xs transition-all duration-400 hover:border-ink-foreground/30 hover:bg-ink-foreground/10"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-xl border border-ink-foreground/30 bg-ink-foreground/10 transition-transform duration-500 group-hover:scale-110">
-                  <s.icon className="h-6 w-6" aria-hidden />
-                </span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-ink-foreground/60">Step 0{i + 1}</p>
-                <h3 className="mt-1 text-lg font-semibold">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-foreground/80">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Articles */}
-      <section className="container-page py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-          <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Patient Guides
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              A little reading before you decide
-            </h2>
-          </div>
-          <Link to="/blog" className="text-sm font-medium text-primary hover:underline">
-            All guides →
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
-          {posts.length ? (
-            posts.map((p) => <PostCard key={p.id} p={p} />)
-          ) : (
-            <EmptyState title="No articles yet" />
-          )}
-        </div>
-      </section>
-
-      {/* Patient Intake Assessment Section */}
-      <section className="relative bg-surface py-20 overflow-hidden" id="enquiry">
-        <div className="aurora-orb -top-20 -right-20 h-80 w-80 bg-primary/15" aria-hidden />
-        <div
-          className="container-page relative z-10 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start door-container"
-          data-scroll-doors
-        >
-          <div className="door-panel door-left">
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Adaptive Triage
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              Tell us about your medical needs.
-            </h2>
-            <p className="mt-4 max-w-md text-muted-foreground leading-relaxed">
-              Complete our adaptive clinical assessment in 2 minutes. Our hospital liaisons will
-              review your condition and return customized medical estimates from accredited
-              facilities.
+            <p className="eyebrow">Free case review</p>
+            <h2 className="h-section mt-3">Tell us what you need. We'll come back with a plan.</h2>
+            <p className="lede mt-5">
+              Two minutes now. Within 2 to 4 business hours a coordinator replies with first answers
+              and what happens next.
             </p>
-            <ul className="mt-8 space-y-4 text-sm text-muted-foreground">
+            <ul className="mt-8 space-y-4 text-[0.9375rem] text-ink">
               {[
-                "Condition-specific clinical triage tailored to your procedure.",
-                "Direct hospital pricing without broker markups.",
-                "Coordinator response within 2–4 hours via WhatsApp or Email.",
-                "Strict health data confidentiality & 256-bit encryption.",
+                "Questions that fit your condition, so the right specialist sees it",
+                "Hospital prices with no broker markup",
+                "Reply by WhatsApp, email or phone, as you prefer",
+                "Your details are seen only by authorised staff",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
                   {t}
                 </li>
               ))}
             </ul>
+            {(wa || settings?.contact_email) && (
+              <div className="mt-10 border-t pt-6">
+                <p className="text-sm font-semibold text-ink">Prefer to write to us directly?</p>
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+                  {wa && (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-2"
+                    >
+                      <MessageCircle className="h-4 w-4 text-primary" aria-hidden />
+                      <span className="link-draw">WhatsApp</span>
+                    </a>
+                  )}
+                  {settings?.contact_email && (
+                    <a
+                      href={`mailto:${settings.contact_email}`}
+                      className="group inline-flex items-center gap-2"
+                    >
+                      <Mail className="h-4 w-4 text-primary" aria-hidden />
+                      <span className="link-draw">{settings.contact_email}</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
-          <div className="door-panel door-right">
-            <PatientIntakeForm treatments={treatments.map((t) => ({ id: t.id, name: t.name }))} />
-          </div>
+          <PatientIntakeForm treatments={treatments.map((t) => ({ id: t.id, name: t.name }))} />
         </div>
       </section>
     </>
