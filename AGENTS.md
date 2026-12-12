@@ -1,6 +1,7 @@
 ## Architecture rules
 
-- Public pages read data through `createServerFn`s in `src/lib/public.functions.ts` using the publishable client (`public-client.server.ts`); RLS limits them to published rows. Why: SSR-safe and never exposes drafts or patient data.
+- Public pages read data through `createServerFn`s in `src/lib/public.functions.ts`, which query PostgreSQL directly via `db()` in `src/lib/db.server.ts` (`DATABASE_URL`). Every public query filters to published rows itself; there is no RLS on plain PostgreSQL. Why: runs on any PostgreSQL host (Neon, a VPS) and never exposes drafts or patient data.
+- `db/schema.sql` creates the tables and sample rows on an empty PostgreSQL database. The admin CMS, login and `/media` still use Supabase until they are moved.
 - The admin CMS (`src/routes/_authenticated/admin/*`) talks to the database directly from the browser client; every write is enforced by RLS via `is_staff()` / `has_role()`. Why: authorization lives in the database, not the UI.
 - Roles live in `public.user_roles`; the first account to sign up is auto-granted `admin` by a trigger. Why: bootstraps the first administrator without manual SQL.
 - Hospital/doctor/treatment/post associations are join tables, edited via `syncJoin`. Why: relations must be real records, not typed text.
