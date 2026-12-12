@@ -1,7 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { listHospitals } from "@/lib/public.functions";
-import { PageHero, HospitalCard, EmptyState, Pager, StartBand } from "@/components/site/Cards";
+import { safeLoad } from "@/lib/safe-load";
+import {
+  PageHero,
+  HospitalCard,
+  EmptyState,
+  Pager,
+  StartBand,
+  DataNotice,
+} from "@/components/site/Cards";
 
 const search = z.object({
   q: z.string().max(100).optional(),
@@ -13,7 +21,12 @@ const search = z.object({
 export const Route = createFileRoute("/hospitals/")({
   validateSearch: search,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listHospitals({ data: deps }),
+  loader: ({ deps }) =>
+    safeLoad(
+      () => listHospitals({ data: deps }),
+      { items: [], total: 0, page: deps.page ?? 1, pageSize: 9, countries: [], specialties: [] },
+      "hospitals",
+    ),
   head: () => ({
     meta: [
       { title: "Hospital Directory | MedJourney" },
@@ -47,6 +60,7 @@ function HospitalsPage() {
         Compare hospitals by country and specialty. Each profile lists facilities, services for
         international patients and accreditation, with what we have verified marked.
       </PageHero>
+      {data.unavailable && <DataNotice />}
       <section className="container-page py-12">
         <form
           role="search"

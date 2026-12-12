@@ -1,7 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { listPosts } from "@/lib/public.functions";
-import { PageHero, PostCard, EmptyState, Pager, StartBand } from "@/components/site/Cards";
+import { safeLoad } from "@/lib/safe-load";
+import {
+  PageHero,
+  PostCard,
+  EmptyState,
+  Pager,
+  StartBand,
+  DataNotice,
+} from "@/components/site/Cards";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/blog/")({
@@ -10,7 +18,12 @@ export const Route = createFileRoute("/blog/")({
     category: z.string().max(120).optional(),
   }),
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listPosts({ data: deps }),
+  loader: ({ deps }) =>
+    safeLoad(
+      () => listPosts({ data: deps }),
+      { items: [], total: 0, page: deps.page ?? 1, pageSize: 9, categories: [] },
+      "blog",
+    ),
   head: () => ({
     meta: [
       { title: "Guides to Treatment Abroad | MedJourney" },
@@ -51,6 +64,7 @@ function BlogPage() {
         Things to read, questions to ask and details worth thinking through. For advice about your
         own health, speak with your doctor.
       </PageHero>
+      {data.unavailable && <DataNotice />}
       <section className="container-page py-12">
         <nav aria-label="Guide categories" className="flex flex-wrap gap-2">
           <Link to="/blog" search={{}} className={chip(!s.category)}>

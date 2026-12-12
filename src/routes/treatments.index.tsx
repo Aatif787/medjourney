@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { listTreatmentsPage } from "@/lib/public.functions";
+import { safeLoad } from "@/lib/safe-load";
 import { Search, ArrowRight } from "lucide-react";
 import {
   PageHero,
@@ -8,12 +9,18 @@ import {
   EmptyState,
   SpecialtyIcon,
   StartBand,
+  DataNotice,
 } from "@/components/site/Cards";
 
 export const Route = createFileRoute("/treatments/")({
   validateSearch: z.object({ q: z.string().max(100).optional() }),
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: ({ deps }) => listTreatmentsPage({ data: { q: deps.q } }),
+  loader: ({ deps }) =>
+    safeLoad(
+      () => listTreatmentsPage({ data: { q: deps.q } }),
+      { categories: [], treatments: [] },
+      "treatments",
+    ),
   head: () => ({
     meta: [
       { title: "Treatments & Specialties | MedJourney" },
@@ -36,7 +43,7 @@ export const Route = createFileRoute("/treatments/")({
 });
 
 function TreatmentsPage() {
-  const { categories, treatments } = Route.useLoaderData();
+  const { categories, treatments, unavailable } = Route.useLoaderData();
   const { q } = Route.useSearch();
   const navigate = useNavigate({ from: "/treatments/" });
   return (
@@ -76,6 +83,7 @@ function TreatmentsPage() {
         asking your doctor. These pages are general information, not medical advice.
       </PageHero>
 
+      {unavailable && <DataNotice />}
       <section className="container-page py-14">
         <h2 className="h-card !text-2xl">Browse by specialty</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

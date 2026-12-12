@@ -14,6 +14,7 @@ import {
   Mail,
 } from "lucide-react";
 import { getHome } from "@/lib/public.functions";
+import { safeLoad } from "@/lib/safe-load";
 import {
   HospitalCard,
   DoctorCard,
@@ -21,13 +22,19 @@ import {
   EmptyState,
   SectionHead,
   SpecialtyIcon,
+  DataNotice,
 } from "@/components/site/Cards";
 import { PatientIntakeForm } from "@/components/site/PatientIntakeForm";
 import { CaseCard, JourneySteps, StartOptions } from "@/components/site/Journey";
 import { whatsappHref } from "@/components/site/SiteChrome";
 
 export const Route = createFileRoute("/")({
-  loader: () => getHome(),
+  loader: () =>
+    safeLoad(
+      () => getHome(),
+      { specialties: [], hospitals: [], doctors: [], posts: [], treatments: [] },
+      "home",
+    ),
   head: () => ({
     meta: [
       { title: "MedJourney | Medical treatment abroad, planned and priced in writing" },
@@ -112,7 +119,7 @@ const REGIONS = [
 ];
 
 function Home() {
-  const { specialties, hospitals, doctors, posts, treatments } = Route.useLoaderData();
+  const { specialties, hospitals, doctors, posts, treatments, unavailable } = Route.useLoaderData();
   const navigate = useNavigate();
   const { settings } = useLoaderData({ from: "__root__" });
   const wa = whatsappHref(settings?.whatsapp);
@@ -210,6 +217,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {unavailable && <DataNotice />}
 
       {/* ---------- Ways to start ---------- */}
       <section className="section-y">

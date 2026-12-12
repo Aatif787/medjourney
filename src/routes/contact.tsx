@@ -2,6 +2,7 @@ import { createFileRoute, useLoaderData } from "@tanstack/react-router";
 import { z } from "zod";
 import { Lock, MessageCircle, Mail, Phone, AlertTriangle, Clock } from "lucide-react";
 import { listTreatmentOptions } from "@/lib/public.functions";
+import { safeLoad } from "@/lib/safe-load";
 import { PageHero } from "@/components/site/Cards";
 import { PatientIntakeForm, type RequestType } from "@/components/site/PatientIntakeForm";
 import { whatsappHref } from "@/components/site/SiteChrome";
@@ -13,7 +14,8 @@ export const Route = createFileRoute("/contact")({
     doctor: z.string().max(200).optional(),
     hospital: z.string().max(200).optional(),
   }),
-  loader: () => listTreatmentOptions(),
+  loader: () =>
+    safeLoad(async () => ({ items: await listTreatmentOptions() }), { items: [] }, "contact"),
   head: () => ({
     meta: [
       { title: "Get a free quote or book a consultation | MedJourney" },
@@ -55,7 +57,7 @@ const TITLES: Record<RequestType, { title: string; lede: string }> = {
 };
 
 function Contact() {
-  const treatments = Route.useLoaderData();
+  const { items: treatments } = Route.useLoaderData();
   const { treatment, type, doctor, hospital } = Route.useSearch();
   const { settings } = useLoaderData({ from: "__root__" });
   const wa = whatsappHref(settings?.whatsapp);

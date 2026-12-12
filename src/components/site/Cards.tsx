@@ -15,6 +15,7 @@ import {
   Smile,
   Stethoscope,
   Briefcase,
+  AlertTriangle,
 } from "lucide-react";
 import { VERIFICATION_LABEL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -350,6 +351,24 @@ export function StartBand({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Shown on list pages when the database can't be reached; the rest of the page still works. */
+export function DataNotice() {
+  return (
+    <div className="border-b bg-warning/10">
+      <div
+        className="container-page flex gap-3 py-4 text-[0.9375rem] text-warning-foreground"
+        role="status"
+      >
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+        <p>
+          We can't load the latest listings right now. Please refresh in a few minutes. Everything
+          else on this page is up to date.
+        </p>
+      </div>
+    </div>
   );
 }
 
