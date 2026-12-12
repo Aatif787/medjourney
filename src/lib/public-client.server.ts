@@ -7,9 +7,7 @@ const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AHkZjKuYyThpz85aGTXcyQ_
 /** Server-side publishable client for public (RLS-limited) reads and enquiry inserts. */
 export function publicClient() {
   const url =
-    process.env["SUPABASE_URL"] ||
-    process.env["VITE_SUPABASE_URL"] ||
-    DEFAULT_SUPABASE_URL;
+    process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || DEFAULT_SUPABASE_URL;
 
   const key =
     process.env["SUPABASE_PUBLISHABLE_KEY"] ||
@@ -18,13 +16,19 @@ export function publicClient() {
 
   return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    // Fail fast: retries (1s+2s+4s per query) pushed pages past the host's time limit when the DB was down.
+    db: { retry: false },
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
         if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
           h.delete("Authorization");
         h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
+        return fetch(input, {
+          ...init,
+          headers: h,
+          signal: init?.signal ?? AbortSignal.timeout(8000),
+        });
       },
     },
   });
