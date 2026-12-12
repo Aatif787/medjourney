@@ -343,7 +343,7 @@ export function PatientIntakeForm({
       <div className="border-b bg-surface/50 p-6 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="eyebrow !text-primary">Free Pre-Clinical Triage</span>
+            <span className="eyebrow">Free Pre-Clinical Triage</span>
             <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
               Patient Assessment & Estimate Request
             </h3>
