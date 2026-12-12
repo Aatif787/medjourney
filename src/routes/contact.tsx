@@ -9,7 +9,11 @@ import { PatientIntakeForm } from "@/components/site/PatientIntakeForm";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: z.object({ treatment: z.string().max(200).optional() }),
-  loader: () => listTreatmentOptions(),
+  loader: () =>
+    listTreatmentOptions().catch((e) => {
+      console.error("listTreatmentOptions failed", e);
+      return [];
+    }),
   head: () => ({
     meta: [
       { title: "Contact & Request an Estimate | MedJourney" },

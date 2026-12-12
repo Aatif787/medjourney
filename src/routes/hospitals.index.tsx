@@ -14,7 +14,11 @@ const search = z.object({
 export const Route = createFileRoute("/hospitals/")({
   validateSearch: search,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listHospitals({ data: deps }),
+  loader: ({ deps }) =>
+    listHospitals({ data: deps }).catch((e) => {
+      console.error("listHospitals failed", e);
+      return { items: [], total: 0, page: 1, pageSize: 9, countries: [], specialties: [] };
+    }),
   head: () => ({
     meta: [
       { title: "Hospital Directory | MedJourney" },

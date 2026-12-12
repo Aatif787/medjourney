@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/treatments/")({
   validateSearch: z.object({ q: z.string().max(100).optional() }),
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: ({ deps }) => listTreatmentsPage({ data: { q: deps.q } }),
+  loader: ({ deps }) =>
+    listTreatmentsPage({ data: { q: deps.q } }).catch((e) => {
+      console.error("listTreatmentsPage failed", e);
+      return { categories: [], treatments: [] };
+    }),
   head: () => ({
     meta: [
       { title: "Treatments & Specialties | MedJourney" },

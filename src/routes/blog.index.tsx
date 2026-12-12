@@ -10,7 +10,11 @@ export const Route = createFileRoute("/blog/")({
     category: z.string().max(120).optional(),
   }),
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listPosts({ data: deps }),
+  loader: ({ deps }) =>
+    listPosts({ data: deps }).catch((e) => {
+      console.error("listPosts failed", e);
+      return { items: [], total: 0, page: 1, pageSize: 9, categories: [] };
+    }),
   head: () => ({
     meta: [
       { title: "Guides to Treatment Abroad | MedJourney" },

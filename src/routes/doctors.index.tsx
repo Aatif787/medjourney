@@ -13,7 +13,11 @@ const search = z.object({
 export const Route = createFileRoute("/doctors/")({
   validateSearch: search,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listDoctors({ data: deps }),
+  loader: ({ deps }) =>
+    listDoctors({ data: deps }).catch((e) => {
+      console.error("listDoctors failed", e);
+      return { items: [], total: 0, page: 1, pageSize: 9, specialties: [] };
+    }),
   head: () => ({
     meta: [
       { title: "Doctors & Specialists | MedJourney" },

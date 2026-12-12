@@ -22,7 +22,12 @@ import { PatientIntakeForm } from "@/components/site/PatientIntakeForm";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/")({
-  loader: () => getHome(),
+  // Database unreachable: render the page with empty sections instead of a 500.
+  loader: () =>
+    getHome().catch((e) => {
+      console.error("getHome failed", e);
+      return { specialties: [], hospitals: [], doctors: [], posts: [], treatments: [] };
+    }),
   head: () => ({
     meta: [
       { title: "MedJourney | Specialized Medical Care & Treatments" },
