@@ -259,7 +259,7 @@ function Home() {
         <div className="container-page relative z-10">
           <div data-reveal="fade-up">
             <span className="eyebrow-pill !bg-white/10 !text-white/90 !border-white/20">
-              <span className="pulse-dot !bg-emerald-400" /> Patient Support
+              <span className="pulse-dot !bg-[#99d9d9]" /> Patient Support
             </span>
             <h2 className="mt-3 max-w-2xl text-3xl font-medium md:text-4xl">
               From your first question to your return home
