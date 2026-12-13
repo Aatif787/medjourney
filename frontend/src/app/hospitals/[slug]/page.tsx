@@ -1,7 +1,22 @@
 import { notFound } from "next/navigation";
 import Link from "@/components/ui/link";
-import { MapPin, Globe, Phone, Mail, CheckCircle2 } from "lucide-react";
+import {
+  MapPin,
+  Globe,
+  Phone,
+  Mail,
+  CheckCircle2,
+  Building2,
+  Calendar,
+  ShieldCheck,
+  ChevronRight,
+  ArrowRight,
+} from "lucide-react";
 import { getHospital } from "@/lib/api";
+import {
+  PARTNER_HOSPITALS,
+  getPartnerHospitalBySlug,
+} from "@/lib/partner-hospitals";
 import {
   Crumbs,
   DoctorCard,
@@ -18,6 +33,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const partner = getPartnerHospitalBySlug(slug);
+  if (partner) {
+    const title = `${partner.name} — ${partner.city}, India | MedJourney`;
+    const desc = partner.description.slice(0, 155);
+    return {
+      title,
+      description: desc,
+      openGraph: { title, description: desc },
+    };
+  }
+
   const data = await getHospital(slug).catch(() => null);
   const h = data?.hospital;
   const title =
@@ -31,20 +57,17 @@ export async function generateMetadata({
   return {
     title,
     description: desc,
-    openGraph: {
-      title,
-      description: desc,
-    },
+    openGraph: { title, description: desc },
   };
 }
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+    <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
       {items.map((i) => (
-        <li key={i} className="flex gap-2">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-          {i}
+        <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{i}</span>
         </li>
       ))}
     </ul>
@@ -57,8 +80,208 @@ export default async function HospitalDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = await getHospital(slug).catch(() => null);
+  const partner = getPartnerHospitalBySlug(slug);
 
+  if (partner) {
+    const networkPeers = PARTNER_HOSPITALS.filter(
+      (other) => other.group === partner.group && other.id !== partner.id,
+    ).slice(0, 4);
+
+    return (
+      <>
+        {/* Top Banner matching /hospitals and /treatments */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-ink via-primary to-ink py-12 text-white md:py-14">
+          <div
+            className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(125,211,252,0.18),transparent_55%)]"
+            aria-hidden="true"
+          />
+          <div className="container-page relative z-10">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-sky-100/90"
+            >
+              <Link href="/" className="font-semibold text-white hover:text-sky-200">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              <Link href="/hospitals" className="font-semibold text-white hover:text-sky-200">
+                Hospitals
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              <span className="text-sky-100">{partner.name}</span>
+            </nav>
+
+            <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-100 backdrop-blur-xs">
+                  <ShieldCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                  {partner.accreditation} Accredited · {partner.group}
+                </span>
+                <h1 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+                  {partner.name}
+                </h1>
+                <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-sky-100/90">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                    {partner.locality}, {partner.city}, India
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Building2 className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                    {partner.beds}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                    Established {partner.established}
+                  </span>
+                </p>
+              </div>
+
+              <Link
+                href={`/contact?treatment=${encodeURIComponent(partner.name)}`}
+                className="inline-flex shrink-0 items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-bold text-primary shadow-md transition-colors hover:bg-sky-50"
+              >
+                <span>Book Appointment</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Content Grid */}
+        <div className="container-page grid gap-10 py-10 lg:grid-cols-[1fr_340px] md:py-12">
+          <div className="space-y-10 min-w-0">
+            {/* Real Exterior Photograph */}
+            <div className="overflow-hidden rounded-2xl border border-sky-200 bg-sky-50 shadow-sm">
+              <img
+                src={partner.image}
+                alt={`${partner.name} building`}
+                className="aspect-[16/9] max-h-[460px] w-full object-cover"
+              />
+            </div>
+
+            {/* Hospital Overview */}
+            <section>
+              <h2 className="font-display text-2xl font-bold text-primary">Hospital Overview</h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-700">
+                {partner.description}
+              </p>
+            </section>
+
+            {/* Key Centers of Excellence */}
+            <section className="rounded-xl border border-sky-200/80 bg-sky-50/40 p-6">
+              <h2 className="font-display text-xl font-bold text-ink">
+                Centers of Excellence &amp; Key Specialties
+              </h2>
+              <List items={partner.specialties} />
+            </section>
+
+            {/* Infrastructure & International Patient Services */}
+            <section>
+              <h2 className="font-display text-xl font-bold text-ink">
+                International Patient Support &amp; Infrastructure
+              </h2>
+              <List items={partner.facilities} />
+            </section>
+
+            {/* Other Hospitals in the Same Network */}
+            {networkPeers.length > 0 && (
+              <section className="pt-2">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="font-display text-xl font-bold text-ink">
+                    More {partner.group} Locations
+                  </h2>
+                  <Link
+                    href={`/hospitals?group=${encodeURIComponent(partner.group)}`}
+                    className="text-xs font-bold text-sky-700 hover:text-primary hover:underline"
+                  >
+                    View all →
+                  </Link>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {networkPeers.map((peer) => (
+                    <Link
+                      key={peer.id}
+                      href={`/hospitals/${peer.slug}`}
+                      className="group flex items-center gap-3.5 rounded-xl border border-sky-200 bg-white p-3 shadow-xs transition-all hover:border-primary hover:shadow-md"
+                    >
+                      <img
+                        src={peer.image}
+                        alt={peer.name}
+                        className="h-16 w-24 shrink-0 rounded-lg object-cover border border-sky-100"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-sky-800 group-hover:text-primary">
+                          {peer.name}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {peer.city} · {peer.beds}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Right Sticky Consultation Sidebar */}
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-xs">
+              <h2 className="font-display text-lg font-bold text-ink">Hospital Credentials</h2>
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex justify-between gap-2 border-b border-sky-100 pb-2">
+                  <dt className="text-slate-500">Hospital Group</dt>
+                  <dd className="font-semibold text-ink text-right">{partner.group}</dd>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-sky-100 pb-2">
+                  <dt className="text-slate-500">Accreditation</dt>
+                  <dd className="font-bold text-primary text-right">{partner.accreditation}</dd>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-sky-100 pb-2">
+                  <dt className="text-slate-500">Capacity</dt>
+                  <dd className="font-semibold text-ink text-right">{partner.beds}</dd>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-sky-100 pb-2">
+                  <dt className="text-slate-500">City</dt>
+                  <dd className="font-semibold text-ink text-right">{partner.city}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Established</dt>
+                  <dd className="font-semibold text-ink text-right">{partner.established}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="rounded-2xl bg-ink p-6 text-white shadow-md">
+              <h2 className="font-display text-lg font-bold text-white">
+                Request Priority Appointment
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-sky-100/90">
+                Share your medical reports with our international coordinators to arrange an
+                opinion from senior specialists at {partner.name}.
+              </p>
+              <Link
+                href={`/contact?treatment=${encodeURIComponent(partner.name)}`}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800"
+              >
+                <span>Book Appointment</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/hospitals"
+                className="mt-2.5 flex w-full items-center justify-center rounded-md border border-sky-300/30 px-4 py-2.5 text-xs font-semibold text-sky-100 transition-colors hover:bg-white/10"
+              >
+                ← Back to All Hospitals
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </>
+    );
+  }
+
+  // Fallback to backend CMS hospital lookup if slug is a custom CMS entry
+  const data = await getHospital(slug).catch(() => null);
   if (!data || !data.hospital) {
     notFound();
   }
@@ -85,11 +308,6 @@ export default async function HospitalDetailPage({
           )}
         </div>
         <div className="container-page relative">
-          {image?.illustrative && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Illustrative photograph. This is a fictional sample listing, not a partner hospital.
-            </p>
-          )}
           <div className="border-b py-6 md:py-8">
             <Crumbs
               items={[

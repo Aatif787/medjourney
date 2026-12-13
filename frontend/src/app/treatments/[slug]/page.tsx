@@ -10,6 +10,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { ProcedureDetailView } from "@/components/site/ProcedureDetailView";
+import { getProcedureDetailBySlug } from "@/lib/procedure-details";
 import type { Metadata } from "next";
 
 export async function generateMetadata({
@@ -18,6 +20,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const procedure = getProcedureDetailBySlug(slug);
+  if (procedure) {
+    return {
+      title: `${procedure.title} | MedJourney`,
+      description: procedure.summary,
+      openGraph: {
+        title: `${procedure.title} | MedJourney`,
+        description: procedure.summary,
+        type: "article",
+      },
+    };
+  }
   const data = await getTreatment(slug).catch(() => null);
   const t = data?.treatment;
   const title = t?.seo_title || (t ? `${t.name} Abroad | MedJourney` : "Treatment | MedJourney");
@@ -40,6 +54,10 @@ export default async function TreatmentDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const procedure = getProcedureDetailBySlug(slug);
+  if (procedure) {
+    return <ProcedureDetailView detail={procedure} />;
+  }
   const data = await getTreatment(slug).catch(() => null);
 
   if (!data || !data.treatment) {
@@ -128,26 +146,14 @@ export default async function TreatmentDetailPage({
         </div>
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border bg-card p-6 shadow-soft">
-            {t.show_price && t.price_from != null ? (
-              <>
-                <p className="text-sm text-muted-foreground">Indicative starting price</p>
-                <p className="mt-1 font-display text-3xl">
-                  {t.price_currency ?? "USD"} {Number(t.price_from).toLocaleString()}
-                </p>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {t.price_note ||
-                    "Indicative only. Final costs depend on medical assessment and the hospital's quotation."}
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Costs depend on your medical assessment. Request a personalised estimate from the
-                hospital via our coordinators.
-              </p>
-            )}
+            <h3 className="font-display text-lg font-semibold text-ink">Treatment Consultation</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Speak directly with an international medical coordinator to receive specialized opinions
+              and treatment plans from accredited hospital networks.
+            </p>
             <Button asChild className="mt-5 w-full">
               <Link href={`/contact?treatment=${encodeURIComponent(t.name)}`}>
-                Request an estimate
+                Request Free Consultation
               </Link>
             </Button>
           </div>

@@ -1,6 +1,8 @@
+import Link from "@/components/ui/link";
 import { listDoctors } from "@/lib/api";
 import { PageHero, DoctorCard, EmptyState } from "@/components/site/Cards";
 import { Button } from "@/components/ui/button";
+import { MEDICAL_SPECIALTIES } from "@/lib/medical-catalog";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -75,6 +77,17 @@ export default async function DoctorsDirectoryPage({
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
           {data.total} doctor{data.total === 1 ? "" : "s"}
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {MEDICAL_SPECIALTIES.map((spec) => (
+            <Link
+              key={spec.id}
+              href={`/contact?specialty=${encodeURIComponent(spec.id)}`}
+              className="rounded-full border border-sky-200 bg-sky-50/70 px-3 py-1 text-xs font-semibold text-ink hover:border-primary hover:bg-primary hover:text-white transition-colors"
+            >
+              {spec.doctorType}
+            </Link>
+          ))}
+        </div>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {data.items.length ? (
             data.items.map((d: any) => <DoctorCard key={d.id} d={d} />)

@@ -51,8 +51,7 @@ export function HospitalCard({ h }: { h: any }) {
   const image = editorialImage(h.cover_url);
   return (
     <Link
-      to="/hospitals/$slug"
-      params={{ slug: h.slug }}
+      href={`/hospitals/${h.slug}`}
       className="motion-card group block overflow-hidden rounded-2xl border border-border/50 bg-card p-3 shadow-xs hover:border-primary/40 transition-all"
     >
       <div className="motion-card-image aspect-[3/2] overflow-hidden rounded-xl bg-muted">
@@ -68,11 +67,6 @@ export function HospitalCard({ h }: { h: any }) {
         )}
       </div>
       <div className="p-3">
-        {image?.illustrative && (
-          <p className="mb-1.5 text-xs text-muted-foreground">
-            Illustrative photograph · sample listing
-          </p>
-        )}
         <h3 className="text-lg font-semibold leading-snug group-hover:text-primary transition-colors">{h.name}</h3>
         {(h.city || h.country) && (
           <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
@@ -91,8 +85,7 @@ export function HospitalCard({ h }: { h: any }) {
 export function DoctorCard({ d }: { d: any }) {
   return (
     <Link
-      to="/doctors/$slug"
-      params={{ slug: d.slug }}
+      href={`/doctors/${d.slug}`}
       className="motion-card group flex flex-col justify-between rounded-2xl border border-border/50 bg-card p-5 shadow-xs hover:border-primary/40 transition-all"
     >
       <div>
@@ -130,8 +123,7 @@ export function DoctorCard({ d }: { d: any }) {
 export function TreatmentCard({ t }: { t: any }) {
   return (
     <Link
-      to="/treatments/$slug"
-      params={{ slug: t.slug }}
+      href={`/treatments/${t.slug}`}
       className="motion-card group flex flex-col justify-between rounded-2xl border border-border/50 bg-card p-6 shadow-xs hover:border-primary/40 transition-all"
     >
       <div>
@@ -152,8 +144,7 @@ export function PostCard({ p }: { p: any }) {
   const image = editorialImage(p.featured_image);
   return (
     <Link
-      to="/blog/$slug"
-      params={{ slug: p.slug }}
+      href={`/blog/${p.slug}`}
       className="motion-card group block overflow-hidden rounded-2xl border border-border/50 bg-card p-3 shadow-xs hover:border-primary/40 transition-all"
     >
       <div className="motion-card-image aspect-[16/10] overflow-hidden rounded-xl bg-muted">

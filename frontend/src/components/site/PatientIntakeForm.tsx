@@ -23,6 +23,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { submitEnquiry } from "@/lib/api";
+import { MEDICAL_SPECIALTIES, PATIENT_SERVICES } from "@/lib/medical-catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,8 @@ import { Label } from "@/components/ui/label";
 export interface PatientIntakeFormProps {
   treatments?: { id: string; name: string }[];
   presetTreatment?: string;
+  presetSpecialty?: string;
+  presetService?: string;
   onDone?: () => void;
 }
 
@@ -100,6 +103,8 @@ const DESTINATIONS = [
 export function PatientIntakeForm({
   treatments = [],
   presetTreatment = "",
+  presetSpecialty = "",
+  presetService = "",
   onDone,
 }: PatientIntakeFormProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -107,8 +112,19 @@ export function PatientIntakeForm({
   const [errorMessage, setErrorMessage] = useState("");
   const [caseReference, setCaseReference] = useState("");
 
+  // Map any of the 22 -logy specialties to the closest clinical triage branch
+  const initialBranch = ((): SpecialtyId => {
+    const p = presetSpecialty.toLowerCase();
+    if (["orthopaedics", "cardiology", "oncology", "dental", "cosmetic", "fertility"].includes(p)) {
+      return p as SpecialtyId;
+    }
+    return presetSpecialty ? "general" : "orthopaedics";
+  })();
+
   // Form State
-  const [specialty, setSpecialty] = useState<SpecialtyId>("orthopaedics");
+  const [specialty, setSpecialty] = useState<SpecialtyId>(initialBranch);
+  const [exactSpecialtyId, setExactSpecialtyId] = useState<string>(presetSpecialty || "orthopaedics");
+  const [requestedService, setRequestedService] = useState<string>(presetService || "second-opinion");
   const [selectedTreatmentId, setSelectedTreatmentId] = useState("");
   const [treatmentInterest, setTreatmentInterest] = useState(presetTreatment);
 
@@ -196,10 +212,14 @@ export function PatientIntakeForm({
 
     const ref = `MJ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    const exactSpec = MEDICAL_SPECIALTIES.find((s) => s.id === exactSpecialtyId);
+    const exactSvc = PATIENT_SERVICES.find((s) => s.id === requestedService);
+
     // Build structured medical summary
     const clinicalSummaryLines = [
       `[PATIENT INTAKE ASSESSMENT - Ref: ${ref}]`,
-      `• Primary Specialty: ${SPECIALTIES.find((s) => s.id === specialty)?.label ?? specialty}`,
+      `• Primary Specialty: ${exactSpec ? `${exactSpec.name} (${exactSpec.doctorType})` : SPECIALTIES.find((s) => s.id === specialty)?.label ?? specialty}`,
+      exactSvc ? `• Requested Service: ${exactSvc.title}` : null,
       treatmentInterest ? `• Procedure of Interest: ${treatmentInterest}` : null,
       ``,
       `--- Condition-Specific Evaluation ---`,
@@ -347,7 +367,7 @@ export function PatientIntakeForm({
           <div>
             <span className="eyebrow !text-primary">Free Pre-Clinical Triage</span>
             <h3 className="font-display text-xl font-medium text-ink md:text-2xl">
-              Patient Assessment & Estimate Request
+              Patient Assessment & Consultation Request
             </h3>
           </div>
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -407,18 +427,24 @@ export function PatientIntakeForm({
                   <button
                     type="button"
                     key={item.id}
-                    onClick={() => setSpecialty(item.id)}
+                    onClick={() => {
+                      setSpecialty(item.id);
+                      setExactSpecialtyId(item.id);
+                      if (presetTreatment && item.id !== initialBranch) {
+                        setTreatmentInterest("");
+                      }
+                    }}
                     className={`flex items-start gap-3.5 rounded-xl border p-3.5 text-left transition-all active:scale-[0.98] ${
                       isSelected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary shadow-sm"
-                        : "border-border bg-card hover:border-primary/50 hover:bg-muted/30"
+                        ? "border-primary bg-sky-50/80 ring-1 ring-primary shadow-sm"
+                        : "border-sky-200/80 bg-card hover:border-primary/50 hover:bg-sky-50/40"
                     }`}
                   >
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                         isSelected
                           ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-foreground"
+                          : "bg-sky-100 text-primary"
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -434,14 +460,64 @@ export function PatientIntakeForm({
               })}
             </div>
 
+            {/* Full 22+ -logy Specialty / Doctor Type Selector */}
+            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="exact-specialty" className="text-xs font-semibold text-ink">
+                  Exact Specialty / Doctor Type (-logy)
+                </Label>
+                <select
+                  id="exact-specialty"
+                  value={exactSpecialtyId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setExactSpecialtyId(val);
+                    if (
+                      ["orthopaedics", "cardiology", "oncology", "dental", "cosmetic", "fertility"].includes(
+                        val,
+                      )
+                    ) {
+                      setSpecialty(val as SpecialtyId);
+                    } else {
+                      setSpecialty("general");
+                    }
+                  }}
+                  className="mt-1 h-10 w-full rounded-md border border-sky-200 bg-background px-3 text-xs sm:text-sm outline-none focus:border-primary"
+                >
+                  {MEDICAL_SPECIALTIES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} — {s.doctorType}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="requested-service" className="text-xs font-semibold text-ink">
+                  Primary Service Needed
+                </Label>
+                <select
+                  id="requested-service"
+                  value={requestedService}
+                  onChange={(e) => setRequestedService(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-md border border-sky-200 bg-background px-3 text-xs sm:text-sm outline-none focus:border-primary"
+                >
+                  {PATIENT_SERVICES.map((svc) => (
+                    <option key={svc.id} value={svc.id}>
+                      {svc.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             {/* Optional Specific Procedure Dropdown / Text */}
-            <div className="pt-2">
+            <div className="pt-1">
               <Label htmlFor="specific-treatment" className="text-xs font-medium">
                 Specific procedure or diagnosis (optional)
               </Label>
               <Input
                 id="specific-treatment"
-                placeholder="e.g. Total Hip Replacement, Dental Implants, Second Opinion..."
+                placeholder="e.g. Total Hip Replacement, Kidney Transplant, Liver Biopsy, Second Opinion..."
                 value={treatmentInterest}
                 onChange={(e) => setTreatmentInterest(e.target.value)}
                 className="mt-1 text-sm"
@@ -716,7 +792,7 @@ export function PatientIntakeForm({
             <div>
               <h4 className="text-base font-semibold text-foreground">Timeline & Travel Plans</h4>
               <p className="text-xs text-muted-foreground mt-1">
-                These preferences help our travel coordinators estimate flights and scheduling.
+                These preferences help our travel coordinators plan scheduling and travel logistics.
               </p>
             </div>
 
@@ -868,11 +944,11 @@ export function PatientIntakeForm({
 
             {/* Preferred Contact Method */}
             <div>
-              <Label className="text-xs">Preferred Way to Discuss Your Estimate</Label>
+              <Label className="text-xs">Preferred Way to Receive Your Consultation Options</Label>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {[
                   { id: "whatsapp", label: "WhatsApp (Fastest)", icon: MessageSquare },
-                  { id: "email", label: "Email Quote", icon: Lock },
+                  { id: "email", label: "Email Options", icon: Lock },
                   { id: "phone", label: "Phone Call", icon: HeartPulse },
                 ].map((opt) => (
                   <button
@@ -929,7 +1005,7 @@ export function PatientIntakeForm({
                 <span className="text-xs text-muted-foreground">
                   I consent to MedJourney securely storing my medical triage information and sharing
                   it with accredited partner hospitals for the sole purpose of preparing treatment
-                  estimates. All information is protected under international health data privacy
+                  plans and consultation options. All information is protected under international health data privacy
                   standards.
                 </span>
               </label>

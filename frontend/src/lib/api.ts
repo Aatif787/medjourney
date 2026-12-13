@@ -131,4 +131,5 @@ export const getPost = (slug: string) =>
     `/api/posts/${encodeURIComponent(slug)}`,
   );
 
-export const submitEnquiry = (data: any) => apiPost<{ ok: boolean }>("/api/enquiries", data);
+export const submitEnquiry = (payload: any) =>
+  apiPost<{ ok: boolean }>("/api/enquiries", payload?.data ?? payload);

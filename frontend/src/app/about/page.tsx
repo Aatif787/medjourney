@@ -33,7 +33,7 @@ export default function AboutPage() {
           },
           {
             t: "Start with a simple enquiry",
-            d: "Tell us what you're considering and how to reach you. There is no need to send medical records at this stage.",
+            d: "Tell us what you're considering and how to reach you. Our coordinators help evaluate options and facilitate clinical reviews.",
           },
         ].map((x) => (
           <div key={x.t}>

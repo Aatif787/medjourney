@@ -19,7 +19,8 @@ export const enquirySchema = z.object({
 
 enquiriesRouter.post("/", async (req, res, next) => {
   try {
-    const data = enquirySchema.parse(req.body);
+    const raw = req.body?.data ? req.body.data : req.body;
+    const data = enquirySchema.parse(raw);
 
     if (data.website) {
       // Silently drop bots

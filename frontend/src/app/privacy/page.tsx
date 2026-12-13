@@ -15,7 +15,7 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHero eyebrow="Legal" title="Privacy policy">
-        Template text — have it reviewed by a legal professional before launch.
+        How MedJourney collects, processes, and protects your personal and medical information.
       </PageHero>
       <div className="container-page max-w-3xl py-12 prose-med">
         <h2>What we collect</h2>
@@ -24,10 +24,11 @@ export default function PrivacyPage() {
           number, the treatment you are interested in, your message and your preferred contact
           method.
         </p>
-        <h2>What we don't ask for</h2>
+        <h2>Medical reports and confidentiality</h2>
         <p>
-          We do not require medical records for an initial enquiry. If records are needed later, a
-          coordinator will explain how to share them securely.
+          When you choose to share medical reports, discharge summaries, or diagnostic scans, they are
+          handled with strict confidentiality and shared solely with certified hospital teams and
+          physicians evaluating your case.
         </p>
         <h2>How we use it</h2>
         <p>

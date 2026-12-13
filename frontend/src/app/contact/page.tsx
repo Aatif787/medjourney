@@ -4,12 +4,12 @@ import { ContactClient } from "./contact-client";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact & Request an Estimate | MedJourney",
+  title: "Contact & Medical Consultation | MedJourney",
   description:
-    "Complete an adaptive medical intake or request an estimate from accredited international hospitals.",
+    "Submit your clinical enquiry or medical records for specialist review with accredited international hospitals.",
   openGraph: {
-    title: "Request an Estimate | MedJourney",
-    description: "Send a clinical assessment — a coordinator will reply with hospital and price options.",
+    title: "Medical Consultation & Case Review | MedJourney",
+    description: "Send a clinical assessment — an international patient coordinator will reply with hospital and doctor options.",
   },
 };
 

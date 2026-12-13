@@ -5,36 +5,53 @@ import { useRouter } from "next/navigation";
 import Link from "@/components/ui/link";
 import {
   Search,
-  HeartPulse,
-  Bone,
-  Ribbon,
-  Baby,
-  Eye,
-  Smile,
-  Stethoscope,
-  FileText,
-  Plane,
-  HeartHandshake,
+  ChevronLeft,
+  ChevronRight,
   ArrowRight,
-  Check,
+  HeartPulse,
+  Ribbon,
+  Brain,
+  Bone,
+  Activity,
+  Droplets,
+  Shield,
+  Stethoscope,
+  Microscope,
+  Wind,
+  Thermometer,
+  Sparkles,
+  Eye,
+  Ear,
+  Baby,
+  Smile,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { HospitalCard, DoctorCard, PostCard, EmptyState } from "@/components/site/Cards";
-import { PatientIntakeForm } from "@/components/site/PatientIntakeForm";
-import { BRAND } from "@/lib/brand";
+import { MEDICAL_SPECIALTIES } from "@/lib/medical-catalog";
+import { PARTNER_HOSPITALS, PARTNER_HOSPITAL_CITIES } from "@/lib/partner-hospitals";
 
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const CARDS_PER_VIEW = 4;
+const SOLUTIONS_PER_VIEW = 6;
+
+const SOLUTION_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   heart: HeartPulse,
-  bone: Bone,
   ribbon: Ribbon,
-  baby: Baby,
+  brain: Brain,
+  bone: Bone,
+  activity: Activity,
+  droplets: Droplets,
+  shield: Shield,
+  stethoscope: Stethoscope,
+  microscope: Microscope,
+  wind: Wind,
+  thermometer: Thermometer,
+  sparkles: Sparkles,
   eye: Eye,
+  ear: Ear,
+  baby: Baby,
   smile: Smile,
 };
 
 export function HomeClient({
   data,
-  settings,
 }: {
   data: {
     specialties: any[];
@@ -47,310 +64,683 @@ export function HomeClient({
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const { specialties = [], hospitals = [], doctors = [], posts = [], treatments = [] } = data || {};
+  const [selectedCity, setSelectedCity] = useState<string>(PARTNER_HOSPITAL_CITIES[0] || "New Delhi");
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [solutionIndex, setSolutionIndex] = useState(0);
 
-  const match = q.trim()
-    ? treatments.filter((t) => t.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5)
+  const { hospitals = [], doctors = [], treatments = [] } = data || {};
+
+  const query = q.trim().toLowerCase();
+  const matchedSpecialties = query
+    ? MEDICAL_SPECIALTIES.filter(
+        (s) =>
+          s.name.toLowerCase().includes(query) ||
+          s.doctorType.toLowerCase().includes(query) ||
+          s.procedures.some((p) => p.toLowerCase().includes(query)),
+      ).slice(0, 4)
     : [];
+  const matchedTreatments = query
+    ? treatments.filter((t) => t.name.toLowerCase().includes(query)).slice(0, 4)
+    : [];
+  const matchedPartnerHospitals = query
+    ? PARTNER_HOSPITALS.filter(
+        (h) =>
+          h.name.toLowerCase().includes(query) ||
+          h.city.toLowerCase().includes(query) ||
+          h.group.toLowerCase().includes(query),
+      ).slice(0, 4)
+    : [];
+  const matchedDbHospitals = query
+    ? hospitals
+        .filter(
+          (h) =>
+            h.name.toLowerCase().includes(query) ||
+            (h.city && h.city.toLowerCase().includes(query)),
+        )
+        .slice(0, 2)
+    : [];
+  const matchedDoctors = query
+    ? doctors
+        .filter(
+          (d) =>
+            d.name.toLowerCase().includes(query) ||
+            (d.title && d.title.toLowerCase().includes(query)),
+        )
+        .slice(0, 3)
+    : [];
+
+  const hasMatches =
+    matchedSpecialties.length > 0 ||
+    matchedTreatments.length > 0 ||
+    matchedPartnerHospitals.length > 0 ||
+    matchedDbHospitals.length > 0 ||
+    matchedDoctors.length > 0;
+
+  // Hospitals filtered by selected city
+  const cityHospitals = PARTNER_HOSPITALS.filter((h) => h.city === selectedCity);
+  const maxStart = Math.max(0, cityHospitals.length - CARDS_PER_VIEW);
+  const safeStart = Math.min(slideIndex, maxStart);
+  const visibleHospitals = cityHospitals.slice(safeStart, safeStart + CARDS_PER_VIEW);
+
+  function handleCityChange(city: string) {
+    setSelectedCity(city);
+    setSlideIndex(0);
+  }
+
+  function handlePrev() {
+    setSlideIndex((prev) => Math.max(0, prev - 1));
+  }
+
+  function handleNext() {
+    setSlideIndex((prev) => Math.min(maxStart, prev + 1));
+  }
+
+  // Comprehensive Medical Solutions (6-card carousel across all 22 specialties)
+  const maxSolutionStart = Math.max(0, MEDICAL_SPECIALTIES.length - SOLUTIONS_PER_VIEW);
+  const safeSolutionStart = Math.min(solutionIndex, maxSolutionStart);
+  const visibleSolutions = MEDICAL_SPECIALTIES.slice(
+    safeSolutionStart,
+    safeSolutionStart + SOLUTIONS_PER_VIEW,
+  );
 
   return (
     <>
-      {/* Hero: Full-Screen Responsive Cover Image with CSS clamp() */}
-      <section className="home-hero border-b border-border/40">
+      {/* Hero Section */}
+      <section className="relative flex min-h-[460px] sm:min-h-[520px] md:min-h-[560px] items-center justify-center overflow-hidden border-b border-sky-200">
         <img
           src="/images/hero.jpg"
           alt="MedJourney Healthcare Center"
           width={1920}
           height={1080}
-          className="home-hero-image"
+          className="absolute inset-0 h-full w-full object-cover object-center"
           fetchPriority="high"
         />
-        <div className="container-page relative z-10 w-full hero-door-container">
-          <div className="home-hero-panel relative overflow-hidden">
-            <div className="aurora-orb -top-16 -right-16 h-64 w-64 bg-primary/20" aria-hidden />
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Medical Care & Treatments
-            </span>
-            <h1 className="home-hero-title mt-3.5 font-bold">
-              {settings?.site_name || BRAND.name}
-            </h1>
-            <p className="home-hero-subtitle mt-3 font-display leading-snug">
-              A conversation is a good place to start.
-            </p>
-            <p className="home-hero-text mt-3 leading-relaxed">
-              Explore accredited hospitals, certified specialists, and verified treatment options.
-              Ask your questions and receive clear, personalized guidance tailored to your needs.
-            </p>
-            <form
-              role="search"
-              className="relative mt-6 max-w-xl"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (match[0]) router.push(`/treatments/${match[0].slug}`);
-                else router.push(`/treatments?q=${encodeURIComponent(q.trim())}`);
-              }}
-            >
-              <label htmlFor="hero-search" className="sr-only">
-                Search treatments
-              </label>
-              <div className="home-hero-search flex gap-2 rounded-xl p-1.5 transition-all focus-within:ring-2 focus-within:ring-primary/40 focus-within:shadow-md">
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 px-3">
-                  <Search className="h-5 w-5 text-slate-500 shrink-0" aria-hidden />
-                  <input
-                    id="hero-search"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search medical treatments or procedures..."
-                    className="h-10 sm:h-11 w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-500 text-sm sm:text-base font-medium"
-                    autoComplete="off"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  size="icon"
-                  className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-lg shadow-sm"
-                  aria-label="Search treatments"
-                >
-                  <ArrowRight className="h-5 w-5" />
-                </Button>
-              </div>
-              {match.length > 0 && (
-                <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border bg-card shadow-soft">
-                  {match.map((t) => (
-                    <li key={t.id}>
-                      <Link
-                        href={`/treatments/${t.slug}`}
-                        className="block px-4 py-3 text-sm hover:bg-muted font-medium"
-                      >
-                        {t.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </form>
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
-              <a
-                href="#enquiry"
-                className="hyper-button inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all"
-              >
-                Start Free Medical Assessment ↓
-              </a>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-800 underline-offset-4 hover:underline hover:text-primary transition-colors"
-              >
-                Ask a coordinator <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-ink/75 via-primary/60 to-ink/80 backdrop-brightness-90"
+          aria-hidden="true"
+        />
 
-      {/* Specialties */}
-      <section className="container-page relative py-16 md:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-          <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Care Specialties
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              What kind of care are you looking for?
-            </h2>
-          </div>
-          <Link href="/treatments" className="text-sm font-medium text-primary hover:underline">
-            All treatments →
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
-          {specialties.map((s) => {
-            const Icon = ICONS[s.icon ?? ""] ?? Stethoscope;
-            return (
-              <Link
-                key={s.id}
-                href={`/treatments/category/${s.slug}`}
-                className="motion-card group flex gap-4 rounded-xl border border-border/50 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:bg-card"
+        <div className="container-page relative z-10 w-full py-14 text-center">
+          <h1 className="mx-auto max-w-4xl font-display text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-4xl md:text-5xl lg:text-6xl">
+            Treatment With Care and Compassion
+          </h1>
+
+          <form
+            role="search"
+            className="relative mx-auto mt-7 w-full max-w-3xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (matchedTreatments[0]) router.push(`/treatments/${matchedTreatments[0].slug}`);
+              else if (matchedPartnerHospitals[0])
+                router.push(`/hospitals/${matchedPartnerHospitals[0].slug}`);
+              else if (matchedDbHospitals[0]) router.push(`/hospitals/${matchedDbHospitals[0].slug}`);
+              else if (matchedDoctors[0]) router.push(`/doctors/${matchedDoctors[0].slug}`);
+              else if (matchedSpecialties[0])
+                router.push(`/contact?specialty=${encodeURIComponent(matchedSpecialties[0].id)}`);
+              else router.push(`/treatments?q=${encodeURIComponent(q.trim())}`);
+            }}
+          >
+            <label htmlFor="hero-search" className="sr-only">
+              Search by treatment, specialty, doctor or hospital
+            </label>
+            <div className="flex items-center overflow-hidden rounded-lg bg-white shadow-2xl ring-2 ring-sky-200/70 focus-within:ring-sky-400 transition-shadow">
+              <input
+                id="hero-search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search treatment, specialty, doctor or hospital"
+                className="h-13 sm:h-14 w-full bg-transparent px-4 sm:px-6 text-ink outline-none placeholder:text-slate-500 text-sm sm:text-base"
+                autoComplete="off"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="flex h-13 w-13 sm:h-14 sm:w-14 shrink-0 items-center justify-center bg-primary text-white hover:bg-ink transition-colors cursor-pointer"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-500 group-hover:scale-110">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <div>
-                  <span className="block font-display text-lg font-semibold group-hover:text-primary transition-colors">
-                    {s.name}
-                  </span>
-                  {s.description && (
-                    <span className="mt-1 block text-sm text-muted-foreground line-clamp-2">
-                      {s.description}
+                <Search className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-center text-xs sm:text-sm text-sky-100/90 drop-shadow-sm">
+              Example: Knee replacement, Medanta, Max Saket, Fortis FMRI, Artemis, Apollo
+            </p>
+
+            {/* Categorized Autocomplete Dropdown */}
+            {hasMatches && (
+              <div className="absolute left-0 right-0 z-30 mt-2 max-h-[65vh] overflow-y-auto rounded-xl border border-sky-200 bg-white p-2 text-left shadow-2xl divide-y divide-sky-100">
+                {matchedPartnerHospitals.length > 0 && (
+                  <div className="py-1.5">
+                    <span className="block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                      Partner Hospitals
                     </span>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
+                    <ul className="mt-0.5 space-y-0.5">
+                      {matchedPartnerHospitals.map((h) => (
+                        <li key={h.id}>
+                          <Link
+                            href={`/hospitals/${h.slug}`}
+                            className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-sky-50 hover:text-primary"
+                          >
+                            <span>{h.name}</span>
+                            <span className="text-xs text-primary">{h.city} →</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {matchedSpecialties.length > 0 && (
+                  <div className="py-1.5">
+                    <span className="block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                      Specialties &amp; Doctors
+                    </span>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {matchedSpecialties.map((s) => (
+                        <li key={s.id}>
+                          <Link
+                            href={`/contact?specialty=${encodeURIComponent(s.id)}`}
+                            className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-sky-50 hover:text-primary"
+                          >
+                            <span>{s.name}</span>
+                            <span className="text-xs text-primary">{s.doctorType} →</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {matchedTreatments.length > 0 && (
+                  <div className="py-1.5">
+                    <span className="block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                      Treatments
+                    </span>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {matchedTreatments.map((t) => (
+                        <li key={t.id}>
+                          <Link
+                            href={`/treatments/${t.slug}`}
+                            className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-sky-50 hover:text-primary"
+                          >
+                            <span>{t.name}</span>
+                            <span className="text-xs text-muted-foreground">View →</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {matchedDbHospitals.length > 0 && (
+                  <div className="py-1.5">
+                    <span className="block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                      Directory Hospitals
+                    </span>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {matchedDbHospitals.map((h) => (
+                        <li key={h.id}>
+                          <Link
+                            href={`/hospitals/${h.slug}`}
+                            className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-sky-50 hover:text-primary"
+                          >
+                            <span>{h.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {[h.city, h.country].filter(Boolean).join(", ")} →
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {matchedDoctors.length > 0 && (
+                  <div className="py-1.5">
+                    <span className="block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                      Doctors
+                    </span>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {matchedDoctors.map((d) => (
+                        <li key={d.id}>
+                          <Link
+                            href={`/doctors/${d.slug}`}
+                            className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-sky-50 hover:text-primary"
+                          >
+                            <span>{d.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {d.title || "Specialist"} →
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </form>
         </div>
       </section>
 
-      {/* Hospitals */}
-      <section className="relative bg-surface py-20 overflow-hidden">
-        <div className="aurora-orb -top-24 -left-24 h-80 w-80 bg-primary/15" aria-hidden />
-        <div className="container-page relative z-10">
-          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-            <div>
-              <span className="eyebrow-pill">
-                <span className="pulse-dot" /> Accredited Hospitals
-              </span>
-              <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-                Get to know the hospitals
-              </h2>
-            </div>
-            <Link href="/hospitals" className="text-sm font-medium text-primary hover:underline">
-              Hospital directory →
+      {/* Section 1: Reliable Doctors, Top Hospitals and Personal Care and Treatment */}
+      <section className="bg-white py-14 md:py-16">
+        <div className="container-page">
+          <h2 className="text-center font-display text-2xl font-bold text-ink sm:text-3xl md:text-[32px]">
+            Reliable Doctors, Top Hospitals and Personal Care and Treatment
+          </h2>
+
+          <div className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Card 1 */}
+            <Link
+              href="/doctors"
+              className="group flex flex-col items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/75 px-6 py-10 text-center transition-all duration-200 hover:border-primary hover:bg-sky-100/70 hover:shadow-md"
+            >
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary transition-transform duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <path d="M23 19c0-5.5 4-10 9-10s9 4.5 9 10v4c0 5-4 9-9 9s-9-4-9-9v-4z" />
+                <path d="M23 17c3 0 6-2 9-2s6 2 9 2" />
+                <path d="M14 54v-5c0-6.5 5.5-12 12-12h12c6.5 0 12 5.5 12 12v5H14z" />
+                <path d="M27 37l5 10 5-10" />
+                <path d="M22 39v7a3 3 0 0 0 6 0v-2" />
+                <circle cx="42" cy="46" r="2.5" />
+                <path d="M42 39v4.5" />
+              </svg>
+              <p className="mt-5 text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                Specialized doctor selection for patient
+              </p>
+            </Link>
+
+            {/* Card 2 */}
+            <Link
+              href="/contact?service=cost-estimate"
+              className="group flex flex-col items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/75 px-6 py-10 text-center transition-all duration-200 hover:border-primary hover:bg-sky-100/70 hover:shadow-md"
+            >
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary transition-transform duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <rect x="14" y="10" width="28" height="44" rx="3" />
+                <rect x="19" y="15" width="18" height="7" rx="1" />
+                <rect x="19" y="27" width="4" height="4" rx="0.5" />
+                <rect x="26" y="27" width="4" height="4" rx="0.5" />
+                <rect x="33" y="27" width="4" height="4" rx="0.5" />
+                <rect x="19" y="35" width="4" height="4" rx="0.5" />
+                <rect x="26" y="35" width="4" height="4" rx="0.5" />
+                <rect x="19" y="43" width="4" height="4" rx="0.5" />
+                <rect x="26" y="43" width="4" height="4" rx="0.5" />
+                <circle cx="43" cy="44" r="10" className="fill-sky-50" />
+                <path d="M43 38v12" />
+                <path d="M46 41.2c0-1.3-1.3-2.2-3-2.2s-3 .9-3 2.2 1.2 2 3 2.5 3 1.2 3 2.6-1.3 2.2-3 2.2-3-.9-3-2.2" />
+              </svg>
+              <p className="mt-5 text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                Free consultation and quotation
+              </p>
+            </Link>
+
+            {/* Card 3 */}
+            <Link
+              href="/hospitals"
+              className="group flex flex-col items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/75 px-6 py-10 text-center transition-all duration-200 hover:border-primary hover:bg-sky-100/70 hover:shadow-md"
+            >
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary transition-transform duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <rect x="14" y="13" width="28" height="41" rx="3" />
+                <path d="M23 13v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+                <path d="M25 22h6v4h4v6h-4v4h-6v-4h-4v-6h4v-4z" />
+                <line x1="20" y1="43" x2="31" y2="43" />
+                <line x1="20" y1="48" x2="29" y2="48" />
+                <circle cx="43" cy="43" r="11" className="fill-sky-50" />
+                <path d="M43 49.5s-6.5-3.8-6.5-8a3.6 3.6 0 0 1 6.5-2.1A3.6 3.6 0 0 1 49.5 41.5c0 4.2-6.5 8-6.5 8z" />
+              </svg>
+              <p className="mt-5 text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                Quality treatment in top hospitals in less price
+              </p>
+            </Link>
+
+            {/* Card 4 */}
+            <Link
+              href="/services"
+              className="group flex flex-col items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50/75 px-6 py-10 text-center transition-all duration-200 hover:border-primary hover:bg-sky-100/70 hover:shadow-md"
+            >
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary transition-transform duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <circle cx="32" cy="14" r="4.5" />
+                <path d="M24 25c0-3.5 3.5-6 8-6s8 2.5 8 6v4H24v-4z" />
+                <circle cx="17" cy="36" r="4" />
+                <path d="M10 49c0-3.2 3-5.5 7-5.5s7 2.3 7 5.5v3H10v-3z" />
+                <circle cx="47" cy="36" r="4" />
+                <path d="M40 49c0-3.2 3-5.5 7-5.5s7 2.3 7 5.5v3H40v-3z" />
+                <circle cx="32" cy="39" r="5" />
+                <path d="M32 31v2.5M32 44.5V47M24 39h2.5M37.5 39H40M26.5 33.5l1.8 1.8M35.7 42.7l1.8 1.8M37.5 33.5l-1.8 1.8M28.3 42.7l-1.8 1.8" />
+              </svg>
+              <p className="mt-5 text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                Compare prices and get special packages and offers.
+              </p>
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
-            {hospitals.length ? (
-              hospitals.map((h) => <HospitalCard key={h.id} h={h} />)
-            ) : (
-              <EmptyState title="No hospitals listed yet" />
-            )}
+
+          {/* Centered Book a Free Consultation CTA */}
+          <div className="mt-12 text-center">
+            <Link
+              href="/contact?service=second-opinion"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:bg-ink hover:shadow-lg active:scale-95"
+            >
+              <span>Book a Free Consultation</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Doctors */}
-      <section className="container-page relative py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-          <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Expert Specialists
-            </span>
-            <h2 className="mt-3 text-3xl font-semibold text-ink md:text-4xl">Doctors</h2>
-          </div>
-          <Link href="/doctors" className="text-sm font-medium text-primary hover:underline">
-            All doctors →
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
-          {doctors.length ? (
-            doctors.map((d) => <DoctorCard key={d.id} d={d} />)
-          ) : (
-            <EmptyState title="No doctor profiles yet" />
-          )}
-        </div>
-      </section>
-
-      {/* Support / How it works */}
-      <section className="relative bg-ink py-20 text-ink-foreground overflow-hidden">
-        <div className="aurora-orb -bottom-20 -right-20 h-96 w-96 bg-primary/30" aria-hidden />
-        <div className="container-page relative z-10">
-          <div data-reveal="fade-up">
-            <span className="eyebrow-pill !bg-white/10 !text-white/90 !border-white/20">
-              <span className="pulse-dot !bg-emerald-400" /> Patient Support
-            </span>
-            <h2 className="mt-3 max-w-2xl text-3xl font-medium md:text-4xl">
-              From your first question to your return home
+      {/* Section 2: Trusted Healthcare Institutions Across India */}
+      <section className="border-t border-sky-200/80">
+        {/* Light Blue Header Band with City Selector */}
+        <div className="bg-sky-50/90 py-12 text-center">
+          <div className="container-page">
+            <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+              Trusted Healthcare Institutions Across India
             </h2>
-          </div>
-          <ol className="mt-12 grid gap-8 md:grid-cols-4" data-stagger>
-            {[
-              {
-                icon: FileText,
-                t: "Tell us what you need",
-                d: "A few details about the treatment you're considering are enough to begin. You don't need to send medical records.",
-              },
-              {
-                icon: Stethoscope,
-                t: "Talk through the options",
-                d: "Discuss hospital and specialist options with a coordinator. Medical decisions stay with you and your doctor.",
-              },
-              {
-                icon: HeartHandshake,
-                t: "Understand the costs",
-                d: "Ask for a hospital estimate and check what is included before making any plans.",
-              },
-              {
-                icon: Plane,
-                t: "Plan your time away",
-                d: "Discuss travel, language support and follow-up. Check with your treating doctor when it is safe to travel.",
-              },
-            ].map((s, i) => (
-              <li
-                key={s.t}
-                className="motion-card group rounded-2xl border border-ink-foreground/15 bg-ink-foreground/5 p-6 backdrop-blur-xs transition-all duration-400 hover:border-ink-foreground/30 hover:bg-ink-foreground/10"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-xl border border-ink-foreground/30 bg-ink-foreground/10 transition-transform duration-500 group-hover:scale-110">
-                  <s.icon className="h-6 w-6" aria-hidden />
-                </span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-ink-foreground/60">
-                  Step 0{i + 1}
-                </p>
-                <h3 className="mt-1 text-lg font-semibold">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-foreground/80">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Articles */}
-      <section className="container-page py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="fade-up">
-          <div>
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Patient Guides
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              A little reading before you decide
-            </h2>
-          </div>
-          <Link href="/blog" className="text-sm font-medium text-primary hover:underline">
-            All guides →
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
-          {posts.length ? (
-            posts.map((p) => <PostCard key={p.id} p={p} />)
-          ) : (
-            <EmptyState title="No articles yet" />
-          )}
-        </div>
-      </section>
-
-      {/* Patient Intake Assessment Section with 3D Double Doors */}
-      <section className="relative bg-surface py-20 overflow-hidden" id="enquiry">
-        <div className="aurora-orb -top-20 -right-20 h-80 w-80 bg-primary/15" aria-hidden />
-        <div
-          className="container-page relative z-10 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start door-container"
-          data-scroll-doors
-        >
-          <div className="door-panel door-left">
-            <span className="eyebrow-pill">
-              <span className="pulse-dot" /> Adaptive Triage
-            </span>
-            <h2 className="mt-3 text-3xl font-medium text-ink md:text-4xl">
-              Tell us about your medical needs.
-            </h2>
-            <p className="mt-4 max-w-md text-muted-foreground leading-relaxed">
-              Complete our adaptive clinical assessment in 2 minutes. Our hospital liaisons will
-              review your condition and return customized medical estimates from accredited
-              facilities.
+            <p className="mx-auto mt-2.5 max-w-2xl text-sm text-muted-foreground sm:text-base">
+              Receive care at globally recognized hospitals known for excellence, innovation, and
+              patient safety.
             </p>
-            <ul className="mt-8 space-y-4 text-sm text-muted-foreground">
-              {[
-                "Condition-specific clinical triage tailored to your procedure.",
-                "Direct hospital pricing without broker markups.",
-                "Coordinator response within 2–4 hours via WhatsApp or Email.",
-                "Strict health data confidentiality & 256-bit encryption.",
-              ].map((t) => (
-                <li key={t} className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                  {t}
-                </li>
-              ))}
-            </ul>
+
+            {/* Dynamic City Selector strictly populated from our partner hospitals */}
+            <div className="mt-6 flex justify-center">
+              <label htmlFor="hospital-city-select" className="sr-only">
+                Select Hospital City
+              </label>
+              <select
+                id="hospital-city-select"
+                value={selectedCity}
+                onChange={(e) => handleCityChange(e.target.value)}
+                className="h-11 w-56 cursor-pointer rounded-md border border-sky-300 bg-white px-3.5 text-sm font-semibold text-ink shadow-xs outline-none transition-colors hover:border-primary focus:border-primary focus:ring-2 focus:ring-primary/20"
+              >
+                {PARTNER_HOSPITAL_CITIES.map((city) => {
+                  const count = PARTNER_HOSPITALS.filter((h) => h.city === city).length;
+                  return (
+                    <option key={city} value={city}>
+                      {city} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
           </div>
-          <div className="door-panel door-right">
-            <PatientIntakeForm treatments={treatments.map((t) => ({ id: t.id, name: t.name }))} />
+        </div>
+
+        {/* 4-Card Hospital Carousel */}
+        <div className="bg-white py-12">
+          <div className="container-page">
+            <div className="relative flex items-center">
+              {/* Left Arrow */}
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={safeStart === 0}
+                aria-label="Previous hospitals"
+                className="mr-2 sm:mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white text-primary shadow-xs transition-all hover:border-primary hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              {/* Cards Grid */}
+              <div className="grid flex-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {visibleHospitals.map((hospital) => (
+                  <Link
+                    key={hospital.id}
+                    href={`/hospitals/${hospital.slug}`}
+                    className="group block text-center"
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-sky-200 bg-sky-50 shadow-xs transition-all duration-200 group-hover:border-primary group-hover:shadow-md">
+                      <img
+                        src={hospital.image}
+                        alt={hospital.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute right-2 top-2 rounded-full bg-primary/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
+                        {hospital.accreditation}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 px-1 text-sm font-bold leading-snug text-ink transition-colors group-hover:text-primary">
+                      {hospital.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{hospital.locality}</p>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Right Arrow */}
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={safeStart >= maxStart}
+                aria-label="Next hospitals"
+                className="ml-2 sm:ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white text-primary shadow-xs transition-all hover:border-primary hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Subtle count & pagination status */}
+            <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">
+              <span>
+                Showing {safeStart + 1}–{Math.min(safeStart + CARDS_PER_VIEW, cityHospitals.length)}{" "}
+                of {cityHospitals.length} partner hospital{cityHospitals.length === 1 ? "" : "s"} in{" "}
+                <strong className="text-ink">{selectedCity}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Comprehensive Medical Solutions for Every Need */}
+      <section className="border-t border-sky-200/70 bg-white py-16 md:py-20">
+        <div className="container-page">
+          <div className="text-center">
+            <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+              Comprehensive Medical Solutions for Every Need
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-2xl text-sm text-muted-foreground sm:text-base">
+              Access world-class medical treatments at affordable costs — all in one place.
+            </p>
+          </div>
+
+          <div className="relative mt-10 flex items-center">
+            {/* Left Arrow */}
+            <button
+              type="button"
+              onClick={() => setSolutionIndex((prev) => Math.max(0, prev - 1))}
+              disabled={safeSolutionStart === 0}
+              aria-label="Previous medical solutions"
+              className="mr-2 sm:mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white text-primary shadow-xs transition-all hover:border-primary hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            {/* 6-Card Square Icon Grid */}
+            <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {visibleSolutions.map((spec) => {
+                const Icon = SOLUTION_ICONS[spec.iconName] ?? Stethoscope;
+                return (
+                  <Link
+                    key={spec.id}
+                    href={`/contact?specialty=${encodeURIComponent(spec.id)}`}
+                    className="group flex flex-col items-center text-center"
+                  >
+                    <div className="flex aspect-square w-full items-center justify-center rounded-xl border-2 border-sky-300/80 bg-white p-6 shadow-2xs transition-all duration-200 group-hover:border-primary group-hover:bg-sky-50/70 group-hover:shadow-md">
+                      <Icon
+                        className="h-14 w-14 text-primary transition-transform duration-200 group-hover:scale-110"
+                        strokeWidth={1.6}
+                      />
+                    </div>
+                    <span className="mt-3 px-1 text-xs font-semibold leading-snug text-ink transition-colors group-hover:text-primary sm:text-[13px]">
+                      {spec.name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Right Arrow */}
+            <button
+              type="button"
+              onClick={() => setSolutionIndex((prev) => Math.min(maxSolutionStart, prev + 1))}
+              disabled={safeSolutionStart >= maxSolutionStart}
+              aria-label="Next medical solutions"
+              className="ml-2 sm:ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white text-primary shadow-xs transition-all hover:border-primary hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Centered Explore Treatment Options CTA */}
+          <div className="mt-10 text-center">
+            <Link
+              href="/treatments"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:bg-ink hover:shadow-lg active:scale-95"
+            >
+              <span>Explore Treatment Options</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Stats & Free Services Promise */}
+      <section className="border-t border-sky-200/70 bg-white py-16 md:py-20">
+        <div className="container-page">
+          {/* 3-Column Metrics */}
+          <div className="mx-auto grid max-w-4xl gap-10 sm:grid-cols-3">
+            {/* Stat 1: Top Class Hospitals */}
+            <div className="flex flex-col items-center text-center">
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary"
+                aria-hidden="true"
+              >
+                <rect x="20" y="16" width="24" height="38" rx="1" />
+                <rect x="10" y="28" width="10" height="26" rx="1" />
+                <rect x="44" y="28" width="10" height="26" rx="1" />
+                <rect x="25" y="9" width="14" height="7" rx="1" />
+                <path d="M32 10.8v3.4M30.3 12.5h3.4" />
+                <rect x="25" y="22" width="4" height="4" />
+                <rect x="35" y="22" width="4" height="4" />
+                <rect x="25" y="30" width="4" height="4" />
+                <rect x="35" y="30" width="4" height="4" />
+                <rect x="28" y="42" width="8" height="12" />
+                <rect x="13" y="33" width="4" height="4" />
+                <rect x="13" y="41" width="4" height="4" />
+                <rect x="47" y="33" width="4" height="4" />
+                <rect x="47" y="41" width="4" height="4" />
+              </svg>
+              <p className="mt-4 font-display text-3xl font-bold text-primary sm:text-4xl">75+</p>
+              <p className="mt-1 text-xs font-medium text-muted-foreground sm:text-sm">
+                Top Class Hospitals
+              </p>
+            </div>
+
+            {/* Stat 2: Experienced Doctors */}
+            <div className="flex flex-col items-center text-center">
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary"
+                aria-hidden="true"
+              >
+                <path d="M23 20c0-5.5 4-10 9-10s9 4.5 9 10v4c0 5-4 9-9 9s-9-4-9-9v-4z" />
+                <path d="M23 18c3 0 6-2 9-2s6 2 9 2" />
+                <path d="M14 54v-5c0-6.5 5.5-12 12-12h12c6.5 0 12 5.5 12 12v5H14z" />
+                <path d="M27 37l5 10 5-10" />
+                <path d="M22 39v7a3 3 0 0 0 6 0v-2" />
+                <circle cx="42" cy="46" r="2.5" />
+                <path d="M42 39v4.5" />
+              </svg>
+              <p className="mt-4 font-display text-3xl font-bold text-primary sm:text-4xl">1,200+</p>
+              <p className="mt-1 text-xs font-medium text-muted-foreground sm:text-sm">
+                Experienced Doctors
+              </p>
+            </div>
+
+            {/* Stat 3: Patients Assisted */}
+            <div className="flex flex-col items-center text-center">
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-16 w-16 text-primary"
+                aria-hidden="true"
+              >
+                <path d="M32 23s-6.5-4-6.5-8.5a3.7 3.7 0 0 1 6.5-2.2 3.7 3.7 0 0 1 6.5 2.2C38.5 19 32 23 32 23z" />
+                <circle cx="21" cy="31" r="4.5" />
+                <path d="M13 48v-4c0-4 3.5-7 8-7 2 0 3.8.6 5.2 1.7" />
+                <circle cx="43" cy="31" r="4.5" />
+                <path d="M51 48v-4c0-4-3.5-7-8-7-2 0-3.8.6-5.2 1.7" />
+                <circle cx="32" cy="39" r="4" />
+                <path d="M24 53v-3c0-3.5 3.5-6 8-6s8 2.5 8 6v3H24z" />
+              </svg>
+              <p className="mt-4 font-display text-3xl font-bold text-primary sm:text-4xl">
+                25,000+
+              </p>
+              <p className="mt-1 text-xs font-medium text-muted-foreground sm:text-sm">
+                Patients Assisted
+              </p>
+            </div>
+          </div>
+
+          {/* Bordered Promise Box */}
+          <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-sky-300 bg-sky-50/40 px-6 py-10 text-center shadow-2xs sm:px-12">
+            <h3 className="font-display text-lg text-ink sm:text-2xl">
+              <strong className="font-bold">Result Oriented</strong> Medical Treatment with
+              MedJourney!
+            </h3>
+            <p className="mt-3 text-sm font-medium text-primary sm:text-base">
+              Our Services are totally Free and the hospitals never increase your bills
+            </p>
+            <p className="mt-1.5 text-sm text-primary/90 sm:text-base">
+              <strong className="font-bold text-ink">25,000+ patients</strong> from{" "}
+              <strong className="font-bold text-ink">45+ countries</strong> have experienced our
+              services
+            </p>
           </div>
         </div>
       </section>

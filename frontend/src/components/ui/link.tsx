@@ -4,6 +4,7 @@ import React from "react";
 export interface LinkProps extends Omit<NextLinkProps, "href"> {
   href?: string;
   to?: string;
+  params?: Record<string, any>;
   children?: React.ReactNode;
   className?: string;
   activeProps?: { className?: string };
@@ -13,10 +14,17 @@ export interface LinkProps extends Omit<NextLinkProps, "href"> {
 }
 
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { href, to, activeProps: _activeProps, ...props },
+  { href, to, params, activeProps: _activeProps, ...props },
   ref,
 ) {
-  const destination = href || to || "/";
+  let destination = href || to || "/";
+  if (params && typeof destination === "string") {
+    for (const [key, val] of Object.entries(params)) {
+      destination = destination
+        .replace(`$${key}`, encodeURIComponent(String(val)))
+        .replace(`[${key}]`, encodeURIComponent(String(val)));
+    }
+  }
   return <NextLink ref={ref} href={destination} {...props} />;
 });
 
