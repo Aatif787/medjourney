@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import type { SiteSettings } from "@/lib/brand";
 import { BRAND } from "@/lib/brand";
 import { MEDICAL_SPECIALTIES, PATIENT_SERVICES } from "@/lib/medical-catalog";
+import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 
 const DEFAULT_PHONE = "+91 98109 66328";
 const DEFAULT_EMAIL = "info@medjourney.org";
@@ -84,17 +85,7 @@ export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
             <label htmlFor="top-lang-select" className="sr-only">
               Language
             </label>
-            <select
-              id="top-lang-select"
-              defaultValue="en"
-              className="cursor-pointer rounded-md border border-sky-200 bg-white px-2.5 py-1 text-xs font-medium text-ink outline-none hover:border-sky-400 focus:border-primary"
-            >
-              <option value="en">English</option>
-              <option value="fr">Français</option>
-              <option value="ar">العربية</option>
-              <option value="sw">Kiswahili</option>
-              <option value="pt">Português</option>
-            </select>
+            <LanguageSwitcher id="top-lang-select" />
           </div>
 
           {/* Right Contact Info & Quote Button */}
@@ -359,6 +350,13 @@ export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
           aria-label="Mobile Navigation"
           className="border-t border-sky-200 bg-white px-4 py-4 lg:hidden shadow-xl max-h-[85vh] overflow-y-auto animate-in slide-in-from-top-2"
         >
+          <div className="mb-3 flex items-center gap-2 border-b border-sky-100 pb-3 px-1">
+            <Globe className="h-4 w-4 text-sky-600 shrink-0" />
+            <LanguageSwitcher
+              id="mobile-lang-select"
+              className="notranslate w-full cursor-pointer rounded-md border border-sky-200 bg-white px-2.5 py-1.5 text-sm font-medium text-ink outline-none hover:border-sky-400 focus:border-primary"
+            />
+          </div>
           <div className="space-y-1">
             <Link
               href="/"
