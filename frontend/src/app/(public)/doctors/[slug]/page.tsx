@@ -63,7 +63,7 @@ export default async function DoctorPage({
             "@type": "Physician",
             name: d.name,
             description: desc,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <Crumbs

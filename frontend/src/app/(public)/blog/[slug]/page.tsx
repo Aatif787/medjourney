@@ -96,7 +96,7 @@ export default async function PostPage({
             author: p.author_name ? { "@type": "Person", name: p.author_name } : undefined,
             mainEntityOfPage: { "@type": "WebPage", "@id": url },
             keywords: p.tags?.join(", ") || undefined,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <script
@@ -110,7 +110,7 @@ export default async function PostPage({
               { "@type": "ListItem", position: 2, name: "Guides", item: `${origin}/blog` },
               { "@type": "ListItem", position: 3, name: p.title, item: url },
             ],
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <ArticleView post={p} treatments={treatments} hospitals={hospitals} />

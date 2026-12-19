@@ -4,11 +4,23 @@ import { fallbackSitemapDynamicUrls } from "@/lib/public-fallback.server";
 export const dynamic = "force-dynamic";
 
 function originOf(request: Request) {
-  const url = new URL(request.url);
-  const fwd = url.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
-  return fwd ? `https://${fwd}` : url.origin;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // Fall back to request URL origin below.
+    }
+  }
+  return new URL(request.url).origin;
 }
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 
 const STATIC_PATHS = [
   "/",
@@ -53,10 +65,13 @@ export async function GET(request: Request) {
   const origin = originOf(request);
   const urls: { loc: string; lastmod?: string }[] = [...STATIC_PATHS, ...(await getDynamicUrls())];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map(
-      (u) =>
-        `  <url><loc>${esc(origin + u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod.slice(0, 10)}</lastmod>` : ""}</url>`,
-    )
+    .map((u) => {
+      const lastmod =
+        u.lastmod && /^\d{4}-\d{2}-\d{2}/.test(u.lastmod)
+          ? `<lastmod>${esc(u.lastmod.slice(0, 10))}</lastmod>`
+          : "";
+      return `  <url><loc>${esc(origin + u.loc)}</loc>${lastmod}</url>`;
+    })
     .join("\n")}\n</urlset>`;
   return new Response(xml, {
     headers: {

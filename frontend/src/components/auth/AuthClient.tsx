@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/SiteChrome";
 
+const ALLOW_SIGNUP = process.env.NEXT_PUBLIC_ALLOW_SIGNUP === "true";
+
 export function AuthClient() {
   const router = useRouter();
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -27,7 +29,7 @@ export function AuthClient() {
       });
     setBusy(true);
     setMsg(null);
-    if (mode === "in") {
+    if (mode === "in" || !ALLOW_SIGNUP) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return setMsg({ type: "error", text: error.message });
@@ -95,15 +97,17 @@ export function AuthClient() {
         <Button variant="outline" className="mt-3 w-full" onClick={google}>
           Continue with Google
         </Button>
-        <button
-          className="mt-5 w-full text-center text-sm text-primary"
-          onClick={() => {
-            setMode(mode === "in" ? "up" : "in");
-            setMsg(null);
-          }}
-        >
-          {mode === "in" ? "Need an account? Sign up" : "Have an account? Sign in"}
-        </button>
+        {ALLOW_SIGNUP && (
+          <button
+            className="mt-5 w-full text-center text-sm text-primary"
+            onClick={() => {
+              setMode(mode === "in" ? "up" : "in");
+              setMsg(null);
+            }}
+          >
+            {mode === "in" ? "Need an account? Sign up" : "Have an account? Sign in"}
+          </button>
+        )}
       </div>
     </div>
   );

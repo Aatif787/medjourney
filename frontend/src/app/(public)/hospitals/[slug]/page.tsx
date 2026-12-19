@@ -94,7 +94,7 @@ export default async function HospitalPage({
             },
             url: h.website || undefined,
             telephone: h.phone || undefined,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <section className="relative">

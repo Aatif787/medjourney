@@ -438,16 +438,21 @@ export function MultiPick({
   );
 }
 
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
 export async function uploadMedia(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("Only image files are allowed");
+  const safeExt = ALLOWED_IMAGE_TYPES[file.type];
+  if (!safeExt) {
+    throw new Error("Only JPEG, PNG, WebP, GIF, or AVIF images are allowed");
+  }
   if (file.size > 10 * 1024 * 1024) throw new Error("Max file size is 10MB");
-  const ext =
-    file.name
-      .split(".")
-      .pop()
-      ?.toLowerCase()
-      .replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+  const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${safeExt}`;
   const { error } = await supabase.storage
     .from("media")
     .upload(path, file, { contentType: file.type });

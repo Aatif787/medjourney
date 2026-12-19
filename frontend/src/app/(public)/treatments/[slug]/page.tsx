@@ -63,7 +63,7 @@ export default async function TreatmentPage({
             "@type": "MedicalProcedure",
             name: t.name,
             description: desc,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       {faqs.length > 0 && (
@@ -78,7 +78,7 @@ export default async function TreatmentPage({
                 name: f.q,
                 acceptedAnswer: { "@type": "Answer", text: f.a },
               })),
-            }),
+            }).replace(/</g, "\\u003c"),
           }}
         />
       )}
