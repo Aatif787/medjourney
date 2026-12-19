@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { enquirySchema } from "@/lib/enquiry-schema";
 import { QueryClient, QueryClientProvider, useQuery } from "@/lib/query";
 
-const APP_ROOT = path.resolve(process.cwd(), "src/app");
+const APP_ROOT = path.resolve(__dirname, "../app");
 
 describe("Next.js App Router routes", () => {
   it("contains all public, admin, auth, media, and sitemap entrypoints", () => {
