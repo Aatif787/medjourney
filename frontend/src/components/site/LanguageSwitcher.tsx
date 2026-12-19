@@ -12,6 +12,9 @@ export const LANGUAGES = [
   { code: "ar", label: "العربية" },
   { code: "sw", label: "Kiswahili" },
   { code: "pt", label: "Português" },
+  { code: "ko", label: "한국어" },
+  { code: "ja", label: "日本語" },
+  { code: "ru", label: "Русский" },
 ] as const;
 
 type LangCode = (typeof LANGUAGES)[number]["code"];
