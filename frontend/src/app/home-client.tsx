@@ -155,13 +155,9 @@ export function HomeClient({
           className="absolute inset-0 h-full w-full object-cover object-center"
           fetchPriority="high"
         />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-ink/75 via-primary/60 to-ink/80 backdrop-brightness-90"
-          aria-hidden="true"
-        />
 
         <div className="container-page relative z-10 w-full py-14 text-center">
-          <h1 className="mx-auto max-w-4xl font-display text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-4xl md:text-5xl lg:text-6xl">
+          <h1 className="mx-auto max-w-4xl font-display text-3xl font-bold tracking-tight text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.75)] sm:text-4xl md:text-5xl lg:text-6xl">
             Treatment With Care and Compassion
           </h1>
 
@@ -201,7 +197,7 @@ export function HomeClient({
               </button>
             </div>
 
-            <p className="mt-3 text-center text-xs sm:text-sm text-sky-100/90 drop-shadow-sm">
+            <p className="mt-3 text-center text-xs sm:text-sm text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
               Example: Knee replacement, Medanta, Max Saket, Fortis FMRI, Artemis, Apollo
             </p>
 
