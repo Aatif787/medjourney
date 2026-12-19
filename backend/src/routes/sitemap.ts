@@ -4,14 +4,26 @@ import { ENV } from "../config/env.js";
 
 export const sitemapRouter = Router();
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 
-sitemapRouter.get(["/", "/sitemap.xml"], async (req, res, next) => {
+function canonicalOrigin(): string {
+  const raw = ENV.SITE_URL || ENV.FRONTEND_URL || "http://localhost:8080";
   try {
-    const origin =
-      req.headers["x-forwarded-host"]
-        ? `https://${req.headers["x-forwarded-host"]}`
-        : ENV.FRONTEND_URL || `${req.protocol}://${req.get("host")}`;
+    return new URL(raw).origin;
+  } catch {
+    return "http://localhost:8080";
+  }
+}
+
+sitemapRouter.get(["/", "/sitemap.xml"], async (_req, res, next) => {
+  try {
+    const origin = canonicalOrigin();
 
     const [h, d, t, c, p] = await Promise.all([
       supabasePublic.from("hospitals").select("slug,updated_at"),
@@ -49,10 +61,13 @@ sitemapRouter.get(["/", "/sitemap.xml"], async (req, res, next) => {
     ];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-      .map(
-        (u) =>
-          `  <url><loc>${esc(origin + u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod.slice(0, 10)}</lastmod>` : ""}</url>`,
-      )
+      .map((u) => {
+        const lastmod =
+          u.lastmod && /^\d{4}-\d{2}-\d{2}/.test(u.lastmod)
+            ? `<lastmod>${esc(u.lastmod.slice(0, 10))}</lastmod>`
+            : "";
+        return `  <url><loc>${esc(origin + u.loc)}</loc>${lastmod}</url>`;
+      })
       .join("\n")}\n</urlset>`;
 
     res.setHeader("Content-Type", "application/xml; charset=utf-8");

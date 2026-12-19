@@ -1,8 +1,26 @@
 import { Router } from "express";
 import { z } from "zod";
-import { supabasePublic } from "../services/supabase.js";
+import { isSupabaseConfigured, supabasePublic } from "../services/supabase.js";
 
 export const enquiriesRouter = Router();
+
+// shortcut: in-memory sliding-window rate limiter per instance, upgrade to Redis for multi-instance deployments
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const recent = (rateBuckets.get(key) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    rateBuckets.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  if (rateBuckets.size > 1000) rateBuckets.clear();
+  rateBuckets.set(key, recent);
+  return false;
+}
 
 export const enquirySchema = z.object({
   full_name: z.string().trim().min(2, "Please enter your name").max(150),
@@ -25,6 +43,18 @@ enquiriesRouter.post("/", async (req, res, next) => {
     if (data.website) {
       // Silently drop bots
       res.json({ ok: true });
+      return;
+    }
+
+    const fwd = req.headers["x-forwarded-for"];
+    const clientIp = (Array.isArray(fwd) ? fwd[0] : fwd?.split(",")[0])?.trim() || req.ip || "unknown";
+    if (isRateLimited(`ip:${clientIp}`) || isRateLimited(`email:${data.email.toLowerCase()}`)) {
+      res.status(429).json({ error: "Too many submissions. Please wait a few minutes and try again." });
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      res.status(503).json({ error: "Enquiry submission is temporarily unavailable. Please try again later." });
       return;
     }
 

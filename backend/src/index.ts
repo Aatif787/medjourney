@@ -12,34 +12,46 @@ import { mediaRouter } from "./routes/media.js";
 import { sitemapRouter } from "./routes/sitemap.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 // Allowed CORS origins
-const allowedOrigins = [
-  ENV.FRONTEND_URL,
-  "http://localhost:8080",
-  "http://localhost:3000",
-  "http://localhost:5173",
-  "http://127.0.0.1:8080",
-  "http://127.0.0.1:3000",
-  "http://127.0.0.1:5173",
-];
+const devOrigins =
+  ENV.NODE_ENV === "production"
+    ? []
+    : [
+        "http://localhost:8080",
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:8080",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+      ];
+
+const allowedOrigins = new Set([ENV.FRONTEND_URL, ENV.SITE_URL, ...ENV.ALLOWED_ORIGINS, ...devOrigins].filter(Boolean));
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (mobile apps, curl, SSR) or if included in allowed list
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow server-to-server requests with no Origin header or explicitly allowed origins
+      if (!origin || allowedOrigins.has(origin)) {
         callback(null, true);
       } else {
-        callback(null, true); // Permissive for local dev
+        callback(null, false);
       }
     },
     credentials: true,
   }),
 );
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
 // Health check
 app.get("/health", (_req, res) => {
@@ -71,15 +83,14 @@ app.use("/api/*", (_req: Request, res: Response) => {
 // Centralized error handling
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error("[Backend Error]", err);
-  const status = err.status || 500;
+  const status = typeof err?.status === "number" && err.status >= 400 && err.status < 600 ? err.status : 500;
   res.status(status).json({
-    error: err.message || "Internal server error",
+    error: status >= 500 ? "Internal server error" : err.message || "Request failed",
   });
 });
 
 const server = app.listen(ENV.PORT, () => {
-  console.log(`🚀 MedJourney Backend running on http://localhost:${ENV.PORT}`);
-  console.log(`📡 Connected to Supabase at ${ENV.SUPABASE_URL}`);
+  console.log(`MedJourney Backend running on http://localhost:${ENV.PORT}`);
 });
 
 export default app;
