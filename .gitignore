@@ -11,6 +11,7 @@ lerna-debug.log*
 node_modules/
 
 # Production build outputs
+.next/
 dist/
 dist-ssr/
 .output/
@@ -18,6 +19,8 @@ dist-ssr/
 .nitro/
 .vinxi/
 .tanstack/**
+next-env.d.ts
+*.tsbuildinfo
 
 # Environment variables & secrets (CRITICAL FOR SAFETY)
 .env

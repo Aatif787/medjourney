@@ -33,8 +33,8 @@ export function ArticleView({
       {!preview && (
         <Crumbs
           items={[
-            { label: "Home", to: "/" },
-            { label: "Guides", to: "/blog" },
+            { label: "Home", href: "/" },
+            { label: "Guides", href: "/blog" },
             { label: post.title },
           ]}
         />

@@ -1,24 +1,26 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "sonner";
 import { db, loadJoin, syncJoin } from "./AdminUI";
 
 export type JoinDef = { key: string; table: string; ownerCol: string; otherCol: string };
 
-/** Load/save one row + its relation join tables. `listPath`/`editPath` drive navigation. */
+/** Load/save one row + its relation join tables. `listPath`/`getEditPath` drive navigation. */
 export function useEntityForm<T extends Record<string, any>>(opts: {
   table: string;
   id: string;
   empty: T;
   joins?: JoinDef[];
   listPath: string;
-  editPath: string;
+  getEditPath: (id: string) => string;
   validate?: (f: T) => string | null;
   toPayload?: (f: T) => Record<string, any>;
 }) {
   const isNew = opts.id === "new";
-  const navigate = useNavigate();
+  const router = useRouter();
   const qc = useQueryClient();
   const [form, setForm] = useState<T>(opts.empty);
   const [rel, setRel] = useState<Record<string, string[]>>(
@@ -70,7 +72,7 @@ export function useEntityForm<T extends Record<string, any>>(opts: {
       setForm(f);
       toast.success("Saved");
       qc.invalidateQueries({ queryKey: ["admin-list", opts.table] });
-      if (isNew) navigate({ to: opts.editPath as any, params: { id: newId } as any });
+      if (isNew) router.push(opts.getEditPath(newId));
       else rec.refetch();
       return true;
     } catch (e: any) {
@@ -90,7 +92,7 @@ export function useEntityForm<T extends Record<string, any>>(opts: {
     if (error) return void toast.error(error.message);
     toast.success("Deleted");
     qc.invalidateQueries({ queryKey: ["admin-list", opts.table] });
-    navigate({ to: opts.listPath as any });
+    router.push(opts.listPath);
   }
 
   const set = (k: keyof T) => (e: { target: { value: any } }) =>

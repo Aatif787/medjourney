@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
-import { z } from "zod";
-import { CheckCircle2, Loader2, Lock } from "lucide-react";
-import { submitEnquiry, enquirySchema } from "@/lib/public.functions";
-import { Link } from "@tanstack/react-router";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { submitEnquiry } from "@/app/actions/enquiry";
+import { enquirySchema } from "@/lib/enquiry-schema";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 type Errors = Partial<Record<string, string>>;
@@ -100,7 +102,7 @@ export function EnquiryForm({
     setErrors({});
     setState("sending");
     try {
-      await submitEnquiry({ data: parsed.data });
+      await submitEnquiry(parsed.data);
       setState("done");
       onDone?.();
     } catch (err) {
@@ -119,7 +121,7 @@ export function EnquiryForm({
           hear from us before sending medical records.
         </p>
         <Button asChild variant="outline" className="mt-8">
-          <Link to="/">Back to top</Link>
+          <Link href="/">Back to top</Link>
         </Button>
       </div>
     );
@@ -253,7 +255,7 @@ export function EnquiryForm({
           />
           <span>
             I agree that my details may be used to respond to this enquiry, as described in the{" "}
-            <Link to="/privacy" className="text-primary underline">
+            <Link href="/privacy" className="text-primary underline">
               privacy policy
             </Link>
             .{" "}

@@ -1,9 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { MapPin, Languages, ShieldCheck, ShieldAlert, Clock, ArrowRight } from "lucide-react";
 import { VERIFICATION_LABEL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { editorialImage } from "@/lib/editorial-images";
-import { Button } from "@/components/ui/button";
 
 export function VerificationBadge({ status, className }: { status: string; className?: string }) {
   const Icon = status === "verified" ? ShieldCheck : status === "pending" ? Clock : ShieldAlert;
@@ -51,8 +50,7 @@ export function HospitalCard({ h }: { h: any }) {
   const image = editorialImage(h.cover_url);
   return (
     <Link
-      to="/hospitals/$slug"
-      params={{ slug: h.slug }}
+      href={`/hospitals/${h.slug}`}
       className="motion-card group block overflow-hidden rounded-2xl border border-border/50 bg-card p-3 shadow-xs hover:border-primary/40 transition-all"
     >
       <div className="motion-card-image aspect-[3/2] overflow-hidden rounded-xl bg-muted">
@@ -91,8 +89,7 @@ export function HospitalCard({ h }: { h: any }) {
 export function DoctorCard({ d }: { d: any }) {
   return (
     <Link
-      to="/doctors/$slug"
-      params={{ slug: d.slug }}
+      href={`/doctors/${d.slug}`}
       className="motion-card group flex flex-col justify-between rounded-2xl border border-border/50 bg-card p-5 shadow-xs hover:border-primary/40 transition-all"
     >
       <div>
@@ -130,8 +127,7 @@ export function DoctorCard({ d }: { d: any }) {
 export function TreatmentCard({ t }: { t: any }) {
   return (
     <Link
-      to="/treatments/$slug"
-      params={{ slug: t.slug }}
+      href={`/treatments/${t.slug}`}
       className="motion-card group flex flex-col justify-between rounded-2xl border border-border/50 bg-card p-6 shadow-xs hover:border-primary/40 transition-all"
     >
       <div>
@@ -152,8 +148,7 @@ export function PostCard({ p }: { p: any }) {
   const image = editorialImage(p.featured_image);
   return (
     <Link
-      to="/blog/$slug"
-      params={{ slug: p.slug }}
+      href={`/blog/${p.slug}`}
       className="motion-card group block overflow-hidden rounded-2xl border border-border/50 bg-card p-3 shadow-xs hover:border-primary/40 transition-all"
     >
       <div className="motion-card-image aspect-[16/10] overflow-hidden rounded-xl bg-muted">
@@ -219,15 +214,15 @@ export function PageHero({
   );
 }
 
-export function Crumbs({ items }: { items: { label: string; to?: string; params?: any }[] }) {
+export function Crumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden>/</span>}
-            {it.to ? (
-              <Link to={it.to as any} params={it.params} className="hover:text-foreground">
+            {it.href ? (
+              <Link href={it.href} className="hover:text-foreground">
                 {it.label}
               </Link>
             ) : (
@@ -238,34 +233,6 @@ export function Crumbs({ items }: { items: { label: string; to?: string; params?
           </li>
         ))}
       </ol>
-    </nav>
-  );
-}
-
-export function Pager({
-  page,
-  total,
-  pageSize,
-  onPage,
-}: {
-  page: number;
-  total: number;
-  pageSize: number;
-  onPage: (p: number) => void;
-}) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (pages <= 1) return null;
-  return (
-    <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2">
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        Previous
-      </Button>
-      <span className="px-2 text-sm text-muted-foreground">
-        Page {page} of {pages}
-      </span>
-      <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next
-      </Button>
     </nav>
   );
 }

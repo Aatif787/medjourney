@@ -1,4 +1,4 @@
-import { notFound } from "@tanstack/react-router";
+import "server-only";
 
 const PAGE_SIZE = 9;
 
@@ -444,7 +444,7 @@ export function fallbackTreatmentsPage(q?: string) {
 
 export function fallbackSpecialty(slug: string) {
   const category = SPECIALTIES.find((c) => c.slug === slug);
-  if (!category) throw notFound();
+  if (!category) return null;
   return {
     category,
     treatments: TREATMENTS.filter((t) => t.category_id === category.id),
@@ -455,7 +455,7 @@ export function fallbackSpecialty(slug: string) {
 
 export function fallbackTreatment(slug: string) {
   const treatment = TREATMENTS.find((t) => t.slug === slug);
-  if (!treatment) throw notFound();
+  if (!treatment) return null;
   return {
     treatment,
     hospitals: HOSPITALS.filter((h) => h.treatmentSlugs.includes(slug)),
@@ -489,7 +489,7 @@ export function fallbackHospitals(data: {
 
 export function fallbackHospital(slug: string) {
   const hospital = HOSPITALS.find((h) => h.slug === slug);
-  if (!hospital) throw notFound();
+  if (!hospital) return null;
   return {
     hospital,
     specialties: SPECIALTIES.filter((s) => hospital.specialtySlugs.includes(s.slug)).map(
@@ -519,7 +519,7 @@ export function fallbackDoctors(data: { q?: string; specialty?: string; page?: n
 
 export function fallbackDoctor(slug: string) {
   const doctor = DOCTORS.find((d) => d.slug === slug);
-  if (!doctor) throw notFound();
+  if (!doctor) return null;
   return {
     doctor,
     specialties: SPECIALTIES.filter((s) => doctor.specialtySlugs.includes(s.slug)).map(
@@ -551,7 +551,7 @@ export function fallbackPosts(data: { page?: number; category?: string }) {
 
 export function fallbackPost(slug: string) {
   const post = POSTS.find((p) => p.slug === slug);
-  if (!post) throw notFound();
+  if (!post) return null;
   return {
     post,
     treatments: TREATMENTS.filter((t) => post.treatmentSlugs.includes(t.slug)),

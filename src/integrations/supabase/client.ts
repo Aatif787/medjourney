@@ -32,7 +32,7 @@ function createSupabaseFetch(
     if (!configured) {
       return Promise.reject(
         new Error(
-          "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.",
+          "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
         ),
       );
     }
@@ -69,16 +69,12 @@ function createSupabaseFetch(
 
 function createSupabaseClient() {
   const envUrl =
-    import.meta.env.VITE_SUPABASE_URL ||
-    (typeof process !== "undefined"
-      ? process.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"]
-      : undefined);
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    (typeof process !== "undefined" ? process.env["SUPABASE_URL"] : undefined);
 
   const envKey =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    (typeof process !== "undefined"
-      ? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"]
-      : undefined);
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    (typeof process !== "undefined" ? process.env["SUPABASE_PUBLISHABLE_KEY"] : undefined);
 
   const configured = Boolean(envUrl && envKey);
   const SUPABASE_URL = envUrl || PLACEHOLDER_URL;

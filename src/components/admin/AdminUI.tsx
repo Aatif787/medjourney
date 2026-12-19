@@ -1,6 +1,8 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useQuery } from "@/lib/query";
 import { Loader2, Search, Trash2, Upload, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,13 +32,13 @@ export function PageHeader({
 }: {
   title: string;
   children?: React.ReactNode;
-  back?: { to: string; label: string };
+  back?: { href: string; label: string };
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         {back && (
-          <Link to={back.to as any} className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href={back.href} className="text-sm text-muted-foreground hover:text-foreground">
             ← {back.label}
           </Link>
         )}
@@ -151,8 +153,8 @@ export function EntityList(props: {
   statusColumn?: string;
   statusOptions?: { value: string; label: string }[];
   extraFilter?: (q: any) => any;
-  rowLink: (row: any) => { to: string; params: any };
-  newLink?: { to: string; params: any };
+  rowHref: (row: any) => string;
+  newHref?: string;
   title: string;
   orderBy?: string;
 }) {
@@ -189,9 +191,9 @@ export function EntityList(props: {
   return (
     <div>
       <PageHeader title={props.title}>
-        {props.newLink && (
+        {props.newHref && (
           <Button asChild>
-            <Link to={props.newLink.to as any} params={props.newLink.params}>
+            <Link href={props.newHref}>
               <Plus />
               New
             </Link>
@@ -250,13 +252,14 @@ export function EntityList(props: {
                 </td>
               </tr>
             )}
-            {query.error && (
+            {Boolean(query.error) && (
               <tr>
                 <td
                   colSpan={props.columns.length}
                   className="px-4 py-10 text-center text-destructive"
                 >
-                  Couldn't load: {(query.error as Error).message}
+                  Couldn't load:{" "}
+                  {(query.error as { message?: string } | null)?.message ?? String(query.error)}
                 </td>
               </tr>
             )}
@@ -271,15 +274,14 @@ export function EntityList(props: {
               </tr>
             )}
             {query.data?.rows.map((row) => {
-              const l = props.rowLink(row);
+              const href = props.rowHref(row);
               return (
                 <tr key={row.id} className="border-b last:border-0 hover:bg-muted/40">
                   {props.columns.map((c, i) => (
                     <td key={c.key} className={cn("px-4 py-3", c.className)}>
                       {i === 0 ? (
                         <Link
-                          to={l.to as any}
-                          params={l.params}
+                          href={href}
                           className="font-medium text-foreground hover:text-primary"
                         >
                           {c.render ? c.render(row) : row[c.key]}

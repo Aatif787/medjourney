@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import {
   HeartPulse,
@@ -20,7 +22,7 @@ import {
   MessageSquare,
   FileCheck2,
 } from "lucide-react";
-import { submitEnquiry } from "@/lib/public.functions";
+import { submitEnquiry } from "@/app/actions/enquiry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -247,21 +249,19 @@ export function PatientIntakeForm({
 
     try {
       const res = await submitEnquiry({
-        data: {
-          full_name: fullName.trim(),
-          country: country.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          treatment_id: selectedTreatmentId || undefined,
-          treatment_interest:
-            treatmentInterest ||
-            SPECIALTIES.find((s) => s.id === specialty)?.label ||
-            "Medical Assessment",
-          message: clinicalSummaryLines,
-          preferred_contact: preferredContact,
-          consent: true,
-          website: honeypot || undefined,
-        },
+        full_name: fullName.trim(),
+        country: country.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        treatment_id: selectedTreatmentId || undefined,
+        treatment_interest:
+          treatmentInterest ||
+          SPECIALTIES.find((s) => s.id === specialty)?.label ||
+          "Medical Assessment",
+        message: clinicalSummaryLines,
+        preferred_contact: preferredContact,
+        consent: true,
+        website: honeypot || undefined,
       });
 
       if (res && res.ok) {

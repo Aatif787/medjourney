@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, Mail, Phone, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +19,7 @@ const NAV = [
 export function Logo({ settings }: { settings?: SiteSettings | null }) {
   const name = settings?.site_name || BRAND.name;
   return (
-    <Link to="/" className="flex items-center gap-2" aria-label={`${name} home`}>
+    <Link href="/" className="flex items-center gap-2" aria-label={`${name} home`}>
       {settings?.logo_url ? (
         <img src={settings.logo_url} alt="" className="h-8 w-auto" />
       ) : (
@@ -34,6 +37,7 @@ export function Logo({ settings }: { settings?: SiteSettings | null }) {
 
 export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <a
@@ -45,20 +49,26 @@ export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
       <div className="container-page flex h-20 items-center justify-between gap-4">
         <Logo settings={settings} />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "text-primary" }}
-            >
-              {n.label}
-            </Link>
-          ))}
+          {NAV.map((n) => {
+            const active = pathname === n.to || pathname.startsWith(`${n.to}/`);
+            return (
+              <Link
+                key={n.to}
+                href={n.to}
+                className={
+                  active
+                    ? "rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:text-foreground"
+                    : "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                {n.label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="hidden md:block">
           <Button asChild>
-            <Link to="/contact">Request an estimate</Link>
+            <Link href="/contact">Request an estimate</Link>
           </Button>
         </div>
         <Button
@@ -88,7 +98,7 @@ export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
             {NAV.map((n) => (
               <Link
                 key={n.to}
-                to={n.to}
+                href={n.to}
                 onClick={() => setOpen(false)}
                 className="mobile-nav-item rounded-lg px-3 py-2.5 text-base font-medium transition-all active:scale-[0.98] active:bg-muted/70 hover:bg-muted/50"
               >
@@ -97,7 +107,7 @@ export function SiteHeader({ settings }: { settings?: SiteSettings | null }) {
             ))}
             <div className="mobile-nav-item pt-2">
               <Button asChild className="w-full transition-transform duration-150 active:scale-[0.97]">
-                <Link to="/contact" onClick={() => setOpen(false)}>
+                <Link href="/contact" onClick={() => setOpen(false)}>
                   Request an estimate
                 </Link>
               </Button>
@@ -127,19 +137,19 @@ export function SiteFooter({ settings }: { settings?: SiteSettings | null }) {
           <p className="text-sm font-semibold">Explore</p>
           <ul className="mt-3 space-y-2 text-sm opacity-80">
             <li>
-              <Link to="/treatments">Treatments</Link>
+              <Link href="/treatments">Treatments</Link>
             </li>
             <li>
-              <Link to="/hospitals">Hospitals</Link>
+              <Link href="/hospitals">Hospitals</Link>
             </li>
             <li>
-              <Link to="/doctors">Doctors</Link>
+              <Link href="/doctors">Doctors</Link>
             </li>
             <li>
-              <Link to="/blog">Patient guides</Link>
+              <Link href="/blog">Patient guides</Link>
             </li>
             <li>
-              <Link to="/privacy">Privacy policy</Link>
+              <Link href="/privacy">Privacy policy</Link>
             </li>
           </ul>
         </div>
